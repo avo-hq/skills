@@ -2,6 +2,18 @@
 
 Claude Code skills for the Avo ecosystem — build, upgrade, and enhance Avo-powered admin panels faster.
 
+## Installation
+
+```bash
+npx skills add avo-hq/skills
+```
+
+To install a specific skill:
+
+```bash
+npx skills add avo-hq/avo-menu-icons
+```
+
 ## Available skills
 
 Skills are organized by **vertical** — a whole feature area, not a single task — so one skill covers creating, configuring, and troubleshooting that part of Avo.
@@ -23,6 +35,7 @@ Skills are organized by **vertical** — a whole feature area, not a single task
 | Skill                | Command                | Description                                                                              |
 | -------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
 | `avo-setup`          | `/avo-setup`           | Install Avo, mount it, authenticate the private gem server, and set the license key       |
+| `avo-update`         | `/avo-update`          | Bump the Avo gems and apply every upgrade-guide step for the versions crossed, with a log  |
 | `avo-authentication` | `/avo-authentication`  | Tell Avo who the current user is, gate access, and wire roles / profile / sign-out        |
 | `avo-authorization`  | `/avo-authorization`   | Restrict who sees and does what with Pundit policies — resources, actions, associations, files |
 | `avo-admin-config`   | `/avo-admin-config`    | Global initializer knobs — app name, per-page, container width, density, home path        |
@@ -66,18 +79,6 @@ Separately-licensed gems (paid add-on or Enterprise). `avo-media-library` is Com
 | ------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
 | `avo-aware`         | `/avo-aware`          | Keep the admin in sync when you change a Rails model — even when the request never mentions Avo (dispatcher) |
 | `avo-troubleshoot`  | `/avo-troubleshoot`   | Diagnose a broken or misbehaving Avo app, organized by symptom                                     |
-
-## Installation
-
-```bash
-npx skills add avo-hq/skills
-```
-
-To install a specific skill:
-
-```bash
-npx skills add avo-hq/avo-menu-icons
-```
 
 ## Structure
 

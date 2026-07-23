@@ -1,6 +1,6 @@
 ---
 name: avo-custom-controls
-description: Take over the button bars (controls) on an Avo resource's Show, Edit/New, and Index views, and at the end of each table row / grid item — by assigning `self.show_controls` / `edit_controls` / `index_controls` / `row_controls` blocks on the resource class. Relabel, reorder, icon-only, or remove the default buttons (back, edit, save, create, delete, detach, attach), add your own `link_to` links and `action` buttons, pull an action out of the Actions dropdown into its own button, or group extras into a `list` dropdown. Use when the user wants to add a "View on site" or "Download PDF" button to the record page, put a custom link or action at the end of each row, rename or remove the Delete / Save / Edit button on a resource, add an action button next to Edit on the show page, or move too many buttons into a dropdown. Paid add-on.
+description: Take over the button bars (controls) on an Avo resource's Show, Edit/New, and Index views, and at the end of each table row / grid item — by assigning `self.show_controls` / `edit_controls` / `index_controls` / `row_controls` blocks on the resource class. Relabel, reorder, icon-only, or remove the default buttons (back, edit, save, create, delete, detach, attach), add your own `link_to` links and `action` buttons, pull an action out of the Actions dropdown into its own button, or group extras into a `list` dropdown. Use when the user wants to add a "View on site" or "Download PDF" button to the record page, put a custom link or action at the end of each row, rename or remove the Delete / Save / Edit button on a resource, add an action button next to Edit on the show page, wire a button to a Turbo Frame or a Stimulus controller, add a mailto: or "open in Stripe" link to a record, or move too many buttons into a dropdown. Paid add-on.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
@@ -33,6 +33,7 @@ Reach for custom controls when the request is about the **buttons on a resource 
 | "Add an 'Attach' / 'Create' button with custom copy on index" | `index_controls` | `attach_button` / `create_button label: "…"` |
 | "Too many buttons — put them in a dropdown" | any | `list do … end` wrapping `link_to` / `action` |
 | "Only add a link before/after the existing buttons" | any | your control(s) + `default_controls` |
+| "Make this button load a Turbo Frame / POST / run some JS" | any | `link_to … data: { turbo_frame: }` / `data: { turbo_method: }` / `data: { controller: }` |
 
 If the user just wants the operation itself ("bulk-approve", "export to CSV") and doesn't care where the button lives, that's **avo-actions** — the action shows up in the Actions dropdown for free, no add-on needed. Come here only when they want to control *placement*.
 
@@ -70,11 +71,47 @@ The block runs in a context that exposes **`record`**, **`resource`**, **`view`*
 
 ### 4. Add your own links, actions, and dropdowns
 
-- `link_to "Label", path, …` — any URL (record path, external site, Turbo frame).
-- `action Avo::Actions::SomeAction, …` — pulls an action out into its own button. Pair with `actions_list exclude: [Avo::Actions::SomeAction]` so it isn't *also* listed in the dropdown.
+- `link_to "Label", path, …` — any path: an external URL, a Rails path helper on `record`, a `mailto:`, `#`.
+- `action Avo::Actions::SomeAction, …` — pulls an action out into its own button. `arguments: {format: :csv}` passes data to it. Pair with `actions_list exclude: [Avo::Actions::SomeAction]` so it isn't *also* listed in the dropdown.
 - `list label: "More" do … end` — a dropdown holding `link_to` / `action` / `divider` when the bar gets crowded.
 
-### 5. Conditional visibility
+```ruby
+self.show_controls = -> do
+  link_to "View on site", post_path(record), icon: "heroicons/outline/globe-alt"
+  link_to "Email author", "mailto:#{record.author.email}", icon: "heroicons/outline/envelope"
+  link_to "Open in Stripe", "https://dashboard.stripe.com/customers/#{record.stripe_id}",
+    icon: "heroicons/outline/credit-card", style: :icon  # icon-only — label becomes the tooltip
+  action Avo::Actions::ExportSelection, arguments: {format: :csv}
+  actions_list exclude: [Avo::Actions::ExportSelection], label: "More"
+  default_controls
+end
+```
+
+### 5. Drive Turbo and Stimulus from a control
+
+`link_to` forwards `data:`, `class:`, and `target:` straight to the rendered `<a>`, so a control can trigger a frame, a non-GET request, or a Stimulus controller without any custom view:
+
+```ruby
+self.show_controls = -> do
+  # render the response into a Turbo Frame already on the page
+  link_to "Preview", preview_fish_path(record), icon: "heroicons/outline/eye",
+    data: {turbo_frame: "fish_preview"}
+
+  # a link that submits as POST, with a confirm dialog
+  link_to "Archive", archive_fish_path(record), icon: "heroicons/outline/archive-box",
+    data: {turbo_method: :post, turbo_confirm: "Archive this fish?"}
+
+  # a Stimulus controller
+  link_to "Copy API key", "#", icon: "heroicons/outline/clipboard",
+    data: {controller: "clipboard", action: "clipboard#copy", clipboard_text_value: record.api_key}
+
+  default_controls
+end
+```
+
+The Stimulus controller itself still has to be registered through the asset pipeline — see **avo-custom-ui**.
+
+### 6. Conditional visibility
 
 A directly-declared `action` **ignores the action's `visible` block** — gate it with a plain Ruby `if` on the block's `record` / `view` / `params` instead:
 
@@ -114,8 +151,8 @@ All controls are declared inside the four area blocks. Shared options (below) ap
 | Control | Signature | Notes |
 | --- | --- | --- |
 | `action` | `action Avo::Actions::Klass, **opts` | Renders an action as a button. First arg is an Action class. `arguments:` passes data to it. **Ignores the action's `visible`** — use an `if`. |
-| `link_to` | `link_to "Label", "path", **opts` | Extra opts: `target:` (`:_blank`/`:_top`/`:_self`), `data:` (e.g. `{ turbo_frame: "…" }`), `class:`. Unknown args forward to the link. |
-| `list` | `list label: "…" do … end` | Dropdown. Inside: only `link_to`, `action`, `divider`. Default style `:outline`, color `:primary`. Actions inside respect `visible`. |
+| `link_to` | `link_to "Label", "path", **opts` | Label is positional, not a `label:` option. Extra opts: `target:` (`:_blank`/`:_top`/`:_self`), `data:`, `class:`, `size:` — all forwarded to the `<a>`. |
+| `list` | `list label: "…" do … end` | Dropdown; also takes `title:`, `style:`, `color:`, `icon:`. Inside: only `link_to`, `action`, `divider`. Default style `:outline`, color `:primary`. Actions inside respect `visible`. |
 | `divider` | `divider` | Separator line — **inside a `list` only**. |
 | `default_controls` | `default_controls` | Re-inserts the current area's default lineup. |
 
