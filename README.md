@@ -94,3 +94,5 @@ Each skill lives in `skills/{slug}/SKILL.md`. Scripts needed by the skill go in 
 ## Contributing
 
 Add a new skill by creating a `skills/{slug}/` directory with a `SKILL.md` file.
+
+See [`Contributing.md`](./Contributing.md) for the conventions every skill follows — how to write a `description` that actually triggers, the body structure, the docs-linking rules — and for how to refresh a skill after the Avo docs change.
