@@ -1,6 +1,12 @@
 ---
 name: avo-troubleshoot
-description: Use when an Avo (Rails admin) app is broken or behaving unexpectedly: a field/resource/filter/action that isn't showing; the admin returning 500 or 404; `bundle install` failing to fetch `avo`/`avo-*` gems or 401 from packager.dev; the license not validating or the status page erroring; authorization suddenly denying everything; tests failing after upgrading Avo; `WebMock::NetConnectNotAllowedError` for clerk-1/clerk-2.avohq.io; exploded/missing icons after an upgrade. Also "why is my Avo field not showing", "my admin broke after bundle update".
+description: >-
+  Use when an Avo (Rails admin) app is broken or behaving unexpectedly: a
+  field/resource/filter/action that isn't showing; the admin returning 500 or 404; `bundle install`
+  failing to fetch `avo`/`avo-*` gems or 401 from packager.dev; the license not validating or the
+  status page erroring; authorization suddenly denying everything; tests failing after upgrading
+  Avo; `WebMock::NetConnectNotAllowedError` for clerk-1/clerk-2.avohq.io; exploded/missing icons
+  after an upgrade. Also "why is my Avo field not showing", "my admin broke after bundle update".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 

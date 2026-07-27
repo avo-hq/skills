@@ -1,6 +1,14 @@
 ---
 name: avo-dashboards-cards
-description: Build Avo dashboards — grids of cards defined in `app/avo/dashboards/*.rb` — and the six card types they host (`app/avo/cards/*.rb`): metric, chartkick chart, partial, html, table, and list. Cards render on a dashboard page or on a resource's index/show/form to display aggregated data. Use when the user wants an analytics/overview/stats page, an admin home page with metrics, a chart of signups over time, revenue graphed by month, a pie/bar/line/area chart of X, a big number / KPI / metric, a total-users or count-of-active-records tile, a leaderboard or top-10 table, a list of latest sign-ups, a summary panel on a record's show page, an embedded map or iframe in the admin, or auto-refreshing metrics on a wall display.
+description: >-
+  Build Avo dashboards — grids of cards defined in `app/avo/dashboards/*.rb` — and the six card
+  types they host (`app/avo/cards/*.rb`): metric, chartkick chart, partial, html, table, and list.
+  Cards render on a dashboard page or on a resource's index/show/form to display aggregated data.
+  Use when the user wants an analytics/overview/stats page, an admin home page with metrics, a chart
+  of signups over time, revenue graphed by month, a pie/bar/line/area chart of X, a big number / KPI
+  / metric, a total-users or count-of-active-records tile, a leaderboard or top-10 table, a list of
+  latest sign-ups, a summary panel on a record's show page, an embedded map or iframe in the admin,
+  or auto-refreshing metrics on a wall display.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 

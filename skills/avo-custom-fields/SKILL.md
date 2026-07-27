@@ -1,6 +1,14 @@
 ---
 name: avo-custom-fields
-description: Author a brand-new reusable Avo field TYPE with `rails generate avo:field` when the ~38 built-in types don't fit — scaffolds Edit/Show/Index ViewComponents plus a `Field` config class, adds field-specific options, and customizes how the field renders. Use when the user wants to build a new field type for the admin — "add a new field type to Avo", "Avo doesn't have a field for X, build one", "I need a color-picker / slider / rating / custom-widget field", "render this attribute as a custom control on the form", "make a field that renders a custom widget", or "duplicate the text field and extend it". NOT for using an existing type (`field :x, as: :select`) or adding a normal field to a resource — that is the avo-fields skill.
+description: >-
+  Author a brand-new reusable Avo field TYPE with `rails generate avo:field` when the ~38 built-in
+  types don't fit — scaffolds Edit/Show/Index ViewComponents plus a `Field` config class, adds
+  field-specific options, and customizes how the field renders. Use when the user wants to build a
+  new field type for the admin — "add a new field type to Avo", "Avo doesn't have a field for X,
+  build one", "I need a color-picker / slider / rating / custom-widget field", "render this
+  attribute as a custom control on the form", "make a field that renders a custom widget", or
+  "duplicate the text field and extend it". NOT for using an existing type (`field :x, as: :select`)
+  or adding a normal field to a resource — that is the avo-fields skill.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 

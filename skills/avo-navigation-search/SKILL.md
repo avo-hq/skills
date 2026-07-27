@@ -1,6 +1,17 @@
 ---
 name: avo-navigation-search
-description: Shape how people move through and find things in an Avo admin — the sidebar / profile / header menus in `config/initializers/avo.rb`, per-resource `self.search`, the Cmd+K global search palette, breadcrumbs, and keyboard shortcuts. Use when the user wants to reorder or group the sidebar, split resources into sections, add a link (docs/billing) or dashboard or action to the admin nav, hide a resource from the menu for non-admins, add a keyboard shortcut or command palette, make a resource searchable, let admins search users by email or across all records, add breadcrumbs to a custom page, or add a sign-out link to the profile menu — including product-shaped phrasings that never say "Avo": "organize the admin sidebar", "group my models into sections", "add a Cmd+K / command palette / global search", "make X searchable in the admin", "let staff look up users by email", "add a keyboard shortcut to jump to Orders", "collapse the menu sections by default".
+description: >-
+  Shape how people move through and find things in an Avo admin — the sidebar / profile / header
+  menus in `config/initializers/avo.rb`, per-resource `self.search`, the Cmd+K global search
+  palette, breadcrumbs, and keyboard shortcuts. Use when the user wants to reorder or group the
+  sidebar, split resources into sections, add a link (docs/billing) or dashboard or action to the
+  admin nav, hide a resource from the menu for non-admins, add a keyboard shortcut or command
+  palette, make a resource searchable, let admins search users by email or across all records, add
+  breadcrumbs to a custom page, or add a sign-out link to the profile menu — including
+  product-shaped phrasings that never say "Avo": "organize the admin sidebar", "group my models into
+  sections", "add a Cmd+K / command palette / global search", "make X searchable in the admin", "let
+  staff look up users by email", "add a keyboard shortcut to jump to Orders", "collapse the menu
+  sections by default".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
