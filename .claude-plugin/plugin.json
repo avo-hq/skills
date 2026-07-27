@@ -1,0 +1,13 @@
+{
+  "name": "avo-skills",
+  "version": "1.0.0",
+  "description": "Claude Code skills for the Avo ecosystem — build, upgrade, and enhance Avo-powered Rails admin panels.",
+  "author": {
+    "name": "Avo",
+    "url": "https://avohq.io"
+  },
+  "homepage": "https://github.com/avo-hq/skills",
+  "repository": "https://github.com/avo-hq/skills",
+  "license": "MIT",
+  "keywords": ["avo", "rails", "admin", "ruby"]
+}

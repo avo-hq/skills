@@ -4,9 +4,18 @@
 # drops skills whose frontmatter doesn't parse — an unquoted ": " in a plain
 # scalar description is the usual culprit; use a `>-` block scalar instead.
 require "yaml"
+require "json"
 
 root = File.expand_path("..", __dir__)
 errors = []
+
+# Same silent-failure shape as the frontmatter: a malformed manifest just means
+# the plugin never installs.
+%w[plugin.json marketplace.json].each do |name|
+  JSON.parse(File.read("#{root}/.claude-plugin/#{name}"))
+rescue JSON::ParserError, Errno::ENOENT => e
+  errors << ".claude-plugin/#{name}: #{e.message}"
+end
 
 Dir.glob("#{root}/skills/*/SKILL.md").sort.each do |path|
   rel = path.delete_prefix("#{root}/")
