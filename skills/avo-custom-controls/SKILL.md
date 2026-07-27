@@ -1,6 +1,16 @@
 ---
 name: avo-custom-controls
-description: Take over the button bars (controls) on an Avo resource's Show, Edit/New, and Index views, and at the end of each table row / grid item — by assigning `self.show_controls` / `edit_controls` / `index_controls` / `row_controls` blocks on the resource class. Relabel, reorder, icon-only, or remove the default buttons (back, edit, save, create, delete, detach, attach), add your own `link_to` links and `action` buttons, pull an action out of the Actions dropdown into its own button, or group extras into a `list` dropdown. Use when the user wants to add a "View on site" or "Download PDF" button to the record page, put a custom link or action at the end of each row, rename or remove the Delete / Save / Edit button on a resource, add an action button next to Edit on the show page, wire a button to a Turbo Frame or a Stimulus controller, add a mailto: or "open in Stripe" link to a record, or move too many buttons into a dropdown. Paid add-on.
+description: >-
+  Take over the button bars (controls) on an Avo resource's Show, Edit/New, and Index views, and at
+  the end of each table row / grid item — by assigning `self.show_controls` / `edit_controls` /
+  `index_controls` / `row_controls` blocks on the resource class. Relabel, reorder, icon-only, or
+  remove the default buttons (back, edit, save, create, delete, detach, attach), add your own
+  `link_to` links and `action` buttons, pull an action out of the Actions dropdown into its own
+  button, or group extras into a `list` dropdown. Use when the user wants to add a "View on site" or
+  "Download PDF" button to the record page, put a custom link or action at the end of each row,
+  rename or remove the Delete / Save / Edit button on a resource, add an action button next to Edit
+  on the show page, wire a button to a Turbo Frame or a Stimulus controller, add a mailto: or "open
+  in Stripe" link to a record, or move too many buttons into a dropdown. Paid add-on.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 

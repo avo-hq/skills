@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "avo-skills",
+  "description": "Claude Code skills for the Avo ecosystem.",
+  "owner": {
+    "name": "Avo",
+    "url": "https://github.com/avo-hq"
+  },
+  "plugins": [
+    {
+      "name": "avo-skills",
+      "source": "./",
+      "description": "Build, upgrade, and enhance Avo-powered Rails admin panels — resources, fields, actions, authorization, theming, and add-ons.",
+      "category": "development"
+    }
+  ]
+}

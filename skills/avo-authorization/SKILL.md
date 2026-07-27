@@ -1,6 +1,17 @@
 ---
 name: avo-authorization
-description: Lock down an Avo admin with Pundit policies — control who sees each resource, button, action, association, and file field via `app/policies/*.rb` policy methods plus `config.authorization_client = :pundit`. Use when the user wants to restrict who can do what in the admin, whether they say it in Avo terms ("set up Pundit policies", "gate this with a policy", "use act_on?/reorder?/search? in the policy", "the resource disappeared from the sidebar after I added a policy method") or in plain Rails/product terms with no Avo vocabulary: "only admins can delete/edit users", "hide the Users resource from non-admins", "non-admin users should only see published posts", "restrict who can run actions", "don't let clients attach/detach records", "hide the delete button for some users", "let only some users upload files", "lock down the admin per role", "gate the reorder/search/actions buttons", "make the admin read-only for support staff", or "different permissions per role".
+description: >-
+  Lock down an Avo admin with Pundit policies — control who sees each resource, button, action,
+  association, and file field via `app/policies/*.rb` policy methods plus
+  `config.authorization_client = :pundit`. Use when the user wants to restrict who can do what in
+  the admin, whether they say it in Avo terms ("set up Pundit policies", "gate this with a policy",
+  "use act_on?/reorder?/search? in the policy", "the resource disappeared from the sidebar after I
+  added a policy method") or in plain Rails/product terms with no Avo vocabulary: "only admins can
+  delete/edit users", "hide the Users resource from non-admins", "non-admin users should only see
+  published posts", "restrict who can run actions", "don't let clients attach/detach records", "hide
+  the delete button for some users", "let only some users upload files", "lock down the admin per
+  role", "gate the reorder/search/actions buttons", "make the admin read-only for support staff", or
+  "different permissions per role".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 

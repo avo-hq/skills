@@ -4,6 +4,8 @@ Claude Code skills for the Avo ecosystem — build, upgrade, and enhance Avo-pow
 
 ## Installation
 
+### Option 1 — `skills` CLI
+
 ```bash
 npx skills add avo-hq/skills
 ```
@@ -13,6 +15,34 @@ To install a specific skill:
 ```bash
 npx skills add avo-hq/avo-menu-icons
 ```
+
+### Option 2 — Claude Code plugin
+
+Inside Claude Code, add this repo as a marketplace and install the plugin:
+
+```
+/plugin marketplace add avo-hq/skills
+/plugin install avo-skills@avo-skills
+```
+
+Plugin skills are namespaced, so the commands become `/avo-skills:avo-resources`, `/avo-skills:avo-fields`, and so on. Update with `/plugin marketplace update avo-skills`.
+
+### Option 3 — Manual
+
+Clone the repo and symlink the skills into your personal skills directory:
+
+```bash
+git clone https://github.com/avo-hq/skills.git avo-skills
+ln -s "$PWD/avo-skills/skills/"* ~/.claude/skills/
+```
+
+Or copy just the ones you want:
+
+```bash
+cp -R avo-skills/skills/avo-resources ~/.claude/skills/
+```
+
+Use `.claude/skills/` inside a project instead of `~/.claude/skills/` to scope them to that project. Restart Claude Code to pick up the new skills; `git pull` in the clone updates every symlinked skill at once.
 
 ## Available skills
 

@@ -1,6 +1,15 @@
 ---
 name: avo-testing
-description: Test an Avo (Rails admin) app — allowlist Avo's license-check host so a network-blocking suite stops failing, include Avo's UI test helpers (datepickers, tags, save, actions), and unit-test Actions by calling `handle` directly. Use when the user wants to write a spec for my admin action, add test helpers for the admin UI, test an Avo resource/action/field, or set up RSpec/Minitest for an Avo app — and when they hit the symptom without naming Avo: my tests started failing after upgrading to Avo 4 with a WebMock/NetConnectNotAllowed error, real HTTP connections disabled — POST clerk-1.avohq.io, specs break because of an outbound request to avohq, WebMock::NetConnectNotAllowedError for clerk-1/clerk-2.avohq.io, disable_net_connect blocking a license check in the test environment.
+description: >-
+  Test an Avo (Rails admin) app — allowlist Avo's license-check host so a network-blocking suite
+  stops failing, include Avo's UI test helpers (datepickers, tags, save, actions), and unit-test
+  Actions by calling `handle` directly. Use when the user wants to write a spec for my admin action,
+  add test helpers for the admin UI, test an Avo resource/action/field, or set up RSpec/Minitest for
+  an Avo app — and when they hit the symptom without naming Avo: my tests started failing after
+  upgrading to Avo 4 with a WebMock/NetConnectNotAllowed error, real HTTP connections disabled —
+  POST clerk-1.avohq.io, specs break because of an outbound request to avohq,
+  WebMock::NetConnectNotAllowedError for clerk-1/clerk-2.avohq.io, disable_net_connect blocking a
+  license check in the test environment.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
