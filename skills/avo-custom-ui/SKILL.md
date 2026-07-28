@@ -223,7 +223,7 @@ Use Avo's own ViewComponents instead of hand-rolled `<div>`s — they keep custo
 
 - **`ui.panel(...)`** → `Avo::UI::PanelComponent`. A titled container with slots: `with_controls` (right-aligned header buttons), `with_card` (bordered card body), `with_body` (flush body, no card), plus `with_cover`, `with_sidebar`, `with_pre_body`, `with_footer`, `with_header`. Options: `title:`, `description:`, `class:`, `data:`.
 
-- **`ui.card(...)`** → `Avo::UI::CardComponent`. A standalone bordered surface (the same card `panel.with_card` wraps). Options: `title:`, `description:`, `padded:`, `class:` (variants: `card--padded`, `card--compact`, `card--compact-header`, `card--full-width`). Slots: `with_header`, `with_body`, `with_footer`.
+- **`ui.card(...)`** → `Avo::UI::CardComponent`. A standalone bordered surface (the same card `panel.with_card` wraps). Options: `title:`, `description:`, `padded:`, `class:` (modifiers: `card--padded`, `card--compact-wrapper`, `card--compact-header-y`, `card--compact-header-x` — header compaction is split per axis, so compose the last two for both). Slots: `with_header`, `with_body`, `with_footer`.
 
 - **`ui.description_list`** → wrap a **list of fields** so they render full-width with dividers, exactly like Avo's own field lists.
 

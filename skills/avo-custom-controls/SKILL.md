@@ -183,6 +183,7 @@ All controls are declared inside the four area blocks. Shared options (below) ap
 
 - **`action` ignores the action's `visible` block.** A control declared with `action` always renders — wrap it in a plain `if` (on `record`/`view`/`params`) to hide it. Only actions **inside a `list`** respect `visible`. (See **avo-actions** for writing the `visible` block itself.)
 - **Button controls are banned inside `list`.** `back_button`, `edit_button`, `save_button`, etc. inside a `list` block **raise in development** ("not allowed on a custom list"). A `list` may only hold `link_to`, `action`, and `divider`.
+- **Nested items ignore `style:`, `color:`, and `size:`.** The dropdown styles its own items, so those options do nothing on a `link_to` or `action` inside a `list` — no error, just no effect. `icon:`, `label:`, and a link's `target:`/`data:`/`class:` still apply. Style the dropdown itself on the `list`.
 - **`row_controls` also render on grid items.** The same block drives table rows *and* grid cards. To show a control on only one, branch on `params[:view_type]` (e.g. `unless params[:view_type] == "grid"`).
 - **Replacing a block removes what you don't declare.** Assigning `show_controls` and listing three buttons drops the other two. To *keep* the defaults and merely add around them, call `default_controls` instead of re-listing everything.
 - **Icons here are Heroicons**, not the Tabler icons used for the menu/resources — and the style segment is required: `"heroicons/outline/academic-cap"`.
