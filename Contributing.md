@@ -94,16 +94,28 @@ The procedure:
 
 This works today with no tooling: point an agent at the skill and its source pages and ask it to reconcile the two.
 
-## Automating the refresh
+## Finding what changed since the last index
 
-Not built yet — the sketch, if we want it:
+[`docs-index.json`](./docs-index.json) records the docs commit these skills were last generated from. The docs repo already hashes every page, so its git history *is* the lock file — we only have to remember one commit.
 
-- **`sources:` in frontmatter.** Add an explicit list of the pages a skill is *generated from* (distinct from the ones it cross-links), so staleness detection is precise rather than flagging every skill that happens to mention `authorization.md`.
-- **A lock file** (`skills.lock.json`) at the repo root mapping skill → page → content hash. Keep it *out* of the `SKILL.md` files so a docs typo fix doesn't produce a diff inside every skill.
-- **A check script** that fetches each source page, hashes it, compares against the lock, and prints which skills have drifted (non-zero exit for CI).
-- **CI**: run the check on a schedule, or on a `repository_dispatch` from the docs repo at release, and open an issue listing the stale skills.
+```bash
+ruby bin/docs_drift.rb                        # finds a docs checkout near this repo
+ruby bin/docs_drift.rb ~/code/docs.avohq.io   # or point it at one (also: AVO_DOCS_PATH)
+```
 
-Treat a hash mismatch as *"someone should look"*, not *"must regenerate"* — it fires on typo fixes too, and step 4 above will often correctly conclude that nothing needs changing.
+It looks for a git checkout containing `docs/4.0` next to or above the skills repo, so it works from whatever layout you (or a CI runner) happen to use. Ruby only — no gems.
+
+It prints every page added/modified/deleted under `docs/4.0` since that commit, the skills citing each one, and the `git log` command for the actual commits. Then work the refresh procedure above on the listed skills and record the new baseline:
+
+```bash
+bin/docs_drift.rb --update
+```
+
+Commit `docs-index.json` together with the skill edits, so the marker always means *"the skills in this commit reflect the docs at that commit"*.
+
+Two caveats. Citations come from the Docs lines, which mix generated-from with cross-linked pages — a change to `authorization.md` flags eleven skills and usually means nothing for most of them. And a change is *"someone should look"*, not *"must regenerate"*: typo-fix commits show up too, and step 4 above will often correctly conclude nothing needs editing.
+
+If we want more later: a `sources:` frontmatter key to separate generated-from pages from cross-links, and CI running this on a schedule or on a `repository_dispatch` from the docs repo at release.
 
 ## Skill references
 
