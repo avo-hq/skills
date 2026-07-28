@@ -8,7 +8,8 @@ description: >-
   of signups over time, revenue graphed by month, a pie/bar/line/area chart of X, a big number / KPI
   / metric, a total-users or count-of-active-records tile, a leaderboard or top-10 table, a list of
   latest sign-ups, a summary panel on a record's show page, an embedded map or iframe in the admin,
-  or auto-refreshing metrics on a wall display.
+  auto-refreshing metrics on a wall display, a refresh button on a dashboard, or caching a slow
+  metric/chart query so the admin stops waiting on it.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
@@ -86,6 +87,7 @@ class Avo::Dashboards::Sales < Avo::Dashboards::BaseDashboard
   self.description = "Key metrics at a glance"
   self.grid_cols = 4               # 3, 4, 5, or 6 — anything else falls back to 3
   self.global_ranges = [7, 30, 60, 365]  # optional top-of-page range buttons that drive every card
+  self.refresh_button = true       # opt-in control by the title that reloads every card at once (default false)
 
   def cards
     card Avo::Cards::UsersCount
@@ -104,11 +106,14 @@ Every card is a class in `app/avo/cards/`. Pick the base class for the type, set
 
 - `self.id` — required, unique **within the parent** (builds the card's Turbo frame).
 - `self.label` — the card title. `self.description` — subtitle under it. `self.discreet_description` — tiny info-icon tooltip for methodology notes.
-- `self.cols` / `self.rows` — grid span, `1`–`6` (default `1`). On table/list cards `rows` also caps height (overflow scrolls).
-- `self.display_header` — `false` hides the label + range dropdown so content fills the card flush (maps, iframes).
+- `self.cols` / `self.rows` — grid span. `cols` is `1`–`6`, `rows` is `1`–`12` (both default `1`). On table/list cards `rows` also caps height (overflow scrolls).
+- `self.display_header` — `false` hides the label + range dropdown so content fills the card flush (maps, iframes). Boolean or Proc (`card`, `parent`, `dashboard`, `resource` in scope).
 - `self.visible` — Boolean or Proc (`context`, `params`, `parent`, `dashboard`, `resource`, `card` in scope).
 - `self.refresh_every` — a duration (e.g. `10.minutes`); Avo reloads the card in the background.
+- `self.cache_for` — a duration; caches the card's `query` result for that long (see [caching](#cache-an-expensive-query)).
 - `self.ranges` + `self.initial_range` — a range dropdown in the header (see below).
+
+Every card also renders a **manual refresh control** — nothing to configure, no way to opt out, present on every card type. It sits at the end of the header, or floats in the card's top corner when the card renders no header. It reloads only that card, keeping the viewer's selected range and any dashboard filters. A dashboard can add one control that refreshes *all* its cards with `self.refresh_button = true` (off by default — it runs every card's query at once).
 
 Most settings accept a Proc, evaluated through `Avo::ExecutionContext` with `parent`, `resource`, `dashboard`, `card`, `arguments`, and `params` available.
 
@@ -138,12 +143,13 @@ def cards
     cols: 2,
     rows: 2,
     refresh_every: 2.minutes,
+    cache_for: 5.minutes,
     visible: -> { current_user.admin? },
     arguments: { active_users: true }     # arbitrary data, readable as `arguments` in the card
 end
 ```
 
-Overridable keys: `label`, `description`, `discreet_description`, `cols`, `rows`, `refresh_every`, `visible`, `chart_options`, `arguments`. `arguments` is the clean way to parameterize one card class (encrypted in URLs) instead of duplicating it — read it in `query`:
+Overridable keys: `label`, `description`, `discreet_description`, `cols`, `rows`, `refresh_every`, `cache_for`, `visible`, `chart_options`, `arguments`. `arguments` is the clean way to parameterize one card class (encrypted in URLs) instead of duplicating it — read it in `query`:
 
 ```ruby
 def query
@@ -303,6 +309,31 @@ end
 
 So `cards` is the catch-all, `display_cards` covers index+show, `form_cards` covers new+edit, and the view-specific method overrides both.
 
+## Cache an expensive query
+
+When a card's `query` is slow — an aggregate over a big table, a call to an external service — give it `self.cache_for`. Avo stores the result for that duration through `Avo.configuration.cache_store` and skips the query entirely until it expires.
+
+```ruby
+class Avo::Cards::UsersCount < Avo::Cards::MetricCard
+  self.id = "users_count"
+  self.cache_for = 5.minutes     # ActiveSupport::Duration, seconds, or a Proc returning one
+
+  def query
+    result User.where(active: true).count
+  end
+end
+```
+
+The cache key is scoped to the **current user and tenant**, plus the card class, its parent and position, the selected `range` and the dashboard's global range, and (on a resource card) the view and record — so a `query` reading `current_user` is safe to cache. `arguments` is deliberately *not* part of the key; the card's position already separates two registrations of the same class. If your `query` varies on something the key doesn't cover, widen it by overriding `cache_key`:
+
+```ruby
+def cache_key
+  super + [Current.account.id]
+end
+```
+
+Clicking a card's refresh control bypasses the cache and rewrites the entry (only the clicker's, since the key is per user). `refresh_every` polling does **not** bypass it — pairing the two is how you poll a card often while querying rarely.
+
 ## Gotchas
 
 - **chartkick is not bundled.** A chartkick card with no `gem "chartkick"` won't render. Add the gem first — check the `Gemfile` before building chart cards.
@@ -310,10 +341,12 @@ So `cards` is the catch-all, `display_cards` covers index+show, `form_cards` cov
 - **Table/list records must have a registered Avo resource.** Cells render through the model's resource; a model with no `Avo::Resources::*` will error. Cross-check with the **avo-resources** skill.
 - **Table/list are top-N only.** No pagination, no sorting — always cap `query` with `limit`. For the full experience, send the user to that resource's Index instead.
 - **`refresh_every` reloads the whole card**, resetting the scroll position of a tall table/list. Prefer it on short cards or metrics/charts.
+- **`cache_for` does nothing on HTML and partial cards.** They build their content at render time instead of running a `query`, so there's no result to store — wrap the markup in Rails' own `cache` block instead.
+- **Outside production the cache store is per-machine.** `Avo.configuration.cache_store` defaults to a file store under `tmp/cache`, so a multi-server staging environment caches separately on each box. Set `config.cache_store` in the Avo initializer to share it (see **avo-performance**).
 - **HTML card — never build the ERB template string from user input.** Interpolated ERB values are auto-escaped, but a template assembled from user input is a server-side template injection. Pass dynamic values through ERB tags or `render inline: …, locals: {…}`.
 - **`row_url` ignores `javascript:`** and anything that isn't `http`/`https`/`mailto`/relative — silently dropped.
 - **IDs.** `self.id` on a **card** must be unique within its parent; `self.id` on a **dashboard** must be unique across all dashboards (it's the route param).
-- **Range/grid values clamp.** `grid_cols` accepts `3`/`4`/`5`/`6` (else `3`); `cols`/`rows` accept `1`–`6`. Out-of-range values fall back silently.
+- **Range/grid values clamp.** `grid_cols` accepts `3`/`4`/`5`/`6` (else `3`); `cols` accepts `1`–`6` and `rows` accepts `1`–`12`. Out-of-range values fall back silently.
 - **`global_ranges` labels** come from the `avo.<days>` i18n keys — add translations for any day count you use.
 - **Dashboard `visible` vs `authorize`.** `visible` controls the sidebar/reachability; `authorize` is the access gate. A dashboard that fails `authorize` is hidden regardless of `visible`. For anything beyond a one-liner, use the **avo-authorization** skill.
 
@@ -323,5 +356,5 @@ When done, tell the user:
 
 - The dashboard file(s) created/edited (`app/avo/dashboards/<name>.rb`) and each card file (`app/avo/cards/<name>.rb`) with its type.
 - Where the cards render — which dashboard, or which resource + view method (`index_cards`/`show_cards`/`display_cards`/`form_cards`/`cards`).
-- Key settings applied per card (`cols`/`rows`, `ranges`/`initial_range`, `refresh_every`, `prefix`/`suffix`/`format`, `chart_type`, `row_url`) and any `arguments`/registration overrides.
+- Key settings applied per card (`cols`/`rows`, `ranges`/`initial_range`, `refresh_every`, `cache_for`, `prefix`/`suffix`/`format`, `chart_type`, `row_url`) and any `arguments`/registration overrides, plus `refresh_button` if you turned it on for a dashboard.
 - Follow-ups the user still owes: adding `gem "chartkick"` (and running `bundle`), confirming Avo 4.1+ for html/table/list cards, registering an Avo resource for any model shown in a table/list card, i18n keys for `global_ranges`, and any `visible`/`authorize` policy wiring.

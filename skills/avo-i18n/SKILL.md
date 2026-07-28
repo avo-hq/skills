@@ -1,6 +1,6 @@
 ---
 name: avo-i18n
-description: Translate and localize the Avo admin — resource, action, and field labels, field help/placeholder/include_blank text, save-button labels, the interface language, and right-to-left layout — via `config/locales/avo.<locale>.yml`, `self.translation_key`, and `config.locale`. Use when the user wants to translate the admin to another language (French/Spanish/German/Arabic/…), localize or rename resource/field/action labels, make the admin multilingual, support RTL languages, change or force the admin's interface language, or show a different label per language.
+description: Translate and localize the Avo admin — resource, action, and field labels, tab and panel titles, field help/placeholder/include_blank text, save-button labels, the interface language, and right-to-left layout — via `config/locales/avo.<locale>.yml`, `self.translation_key`, and `config.locale`. Use when the user wants to translate the admin to another language (French/Spanish/German/Arabic/…), localize or rename resource/field/action labels, translate tab or panel titles, make the admin multilingual, support RTL languages, change or force the admin's interface language, or show a different label per language.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
@@ -150,7 +150,36 @@ field :dates, as: :date_time   # help/placeholder/include_blank come from the lo
 
 Explicit `help:`/`placeholder:`/`include_blank:` (strings or lambdas) still win over the locale file.
 
-### 5. Localize button labels
+### 5. Localize tabs and panels
+
+Tab and panel titles resolve through the **resource's** translation key too. Avo parameterizes the configured `title:` (downcased, non-alphanumerics turned into `_`) and looks it up under a `tabs` or `panels` scope:
+
+- `avo.resource_translations.<resource>.tabs.<title>` for a `tab`
+- `avo.resource_translations.<resource>.panels.<title>` for a `panel`
+
+So `tab title: "Activity"` resolves to `avo.resource_translations.user.tabs.activity`, and `panel title: "Contact information"` to `avo.resource_translations.user.panels.contact_information`:
+
+```yaml
+# config/locales/avo.es.yml
+es:
+  avo:
+    resource_translations:
+      user:
+        tabs:
+          activity: "Actividad"
+        panels:
+          contact_information: "Información de contacto"
+```
+
+The configured `title:` stays the fallback when the key has no translation. To pin a different key, pass `translation_key:` to the `tab` or `panel` and Avo uses it verbatim:
+
+```ruby
+tab title: "Activity", translation_key: "avo.resource_translations.user.tabs.recent_activity" do
+  # ...
+end
+```
+
+### 6. Localize button labels
 
 `avo.save` covers every Save button globally. To override it for **one** resource, add a `save` key under that resource's translation key:
 
@@ -163,7 +192,7 @@ en:
         save: "Save the product!"
 ```
 
-### 6. Set or switch the interface language
+### 7. Set or switch the interface language
 
 `config.locale` sets Avo's locale for **Avo requests only** — the rest of the app keeps `config.i18n.default_locale`. Default is `nil` (falls back to the app default):
 
@@ -179,7 +208,7 @@ Two request params switch language on the fly:
 - **`?set_locale=pt-BR`** — sets Avo's default locale process-wide **until the server restarts** (it mutates `Avo.configuration.locale`). Affects every user; use it as a switch, not per-user preference.
 - **`?force_locale=pt-BR`** — sets the locale for that request only, but Avo **keeps the param in every link** while you navigate. Remove it to return to the configured locale. Good for previewing a translation without changing config.
 
-### 7. Right-to-left languages
+### 8. Right-to-left languages
 
 RTL is **automatic** — Avo detects it from the active locale and flips the layout (`dir="rtl"`, mirrored chrome) with no configuration. Built-in RTL locales: `ar`, `he`, `fa`, `ur`, `yi`, `ps`, `sd`, `ku`, `ckb`, `ug`, `dv`. Matching is on the **language segment**, so regional variants like `ar-EG` count as RTL too. To ship an Arabic admin, translate into `avo.ar.yml` and set the locale — the layout follows.
 
@@ -192,6 +221,8 @@ RTL is **automatic** — Avo detects it from the active locale and flips the lay
 | `translation_key:` | Field declaration | Pins the field to one key and **skips the cascade**. Omit to use resource-scoped → shared → humanized. |
 | `avo.resource_translations.<r>.fields.<f>` | YAML | Resource-scoped field label — overrides the shared one for a single resource. |
 | `avo.field_translations.<f>` | YAML | Shared field label + `help`/`placeholder`/`include_blank` siblings across all resources. |
+| `avo.resource_translations.<r>.tabs.<t>` | YAML | Tab title, keyed on the parameterized `title:`. Pin a different key with `translation_key:` on the `tab`. |
+| `avo.resource_translations.<r>.panels.<p>` | YAML | Panel title, same convention as tabs; `translation_key:` on the `panel` overrides it. |
 | `avo.resource_translations.<r>.save` | YAML | Per-resource Save-button text (else global `avo.save`). |
 | `config.locale` | Initializer | Avo's interface language for Avo requests only. Default `nil` → app default. |
 | `?set_locale=` param | URL | Switches Avo's default locale process-wide until restart. |
