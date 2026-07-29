@@ -2,6 +2,8 @@
 name: avo-update
 description: Update an app's Avo gems and apply every upgrade-guide step for the versions crossed — record the current versions, run `bin/rails avo:update`, diff `Gemfile.lock` to see the real jump, then work the upgrade guide section by section from oldest to newest, writing a deletable log as you go. Use when the user wants to update or upgrade Avo, bump the Avo gems, get on the latest Avo, apply the Avo upgrade guide, catch up an admin panel that's several versions behind, find out what breaks if they upgrade, or fix an admin that broke after an Avo bump. Also covers the Avo 3 → Avo 4 major upgrade.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Avo Update
@@ -67,7 +69,7 @@ The task resolves Avo core plus every registered Avo plugin to its real gem name
 If the task isn't available (older Avo, or the app won't boot), fall back to naming the gems yourself:
 
 ```bash
-bundle update --conservative avo avo-pro avo-dashboards   # …every avo* gem in the lock
+bundle update --conservative avo avo-dashboards avo-menu   # …every avo* gem in the lock
 ```
 
 ### 4. Diff the lock to find the real jump

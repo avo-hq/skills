@@ -2,6 +2,8 @@
 name: avo-index-views
 description: Control how records render on an Avo resource's Index screen — table styling, grid cards, map markers, and which view types are available. Use when the user wants to change how a list of records looks or behaves on the index. Avo phrasings ("enable grid view", "set default_view_type", "configure row_options", "add a map view", "restrict view_types") and Rails-shaped ones without naming Avo ("show these products as image cards", "put the stores on a map", "highlight failed orders in red", "gray out archived rows", "let users toggle between list and grid", "make grid the default", "add a data attribute / Stimulus controller to each row", "move the row action buttons to the left", "run an action on all matching records not just this page"). Not for authoring brand-new custom view types (that's plugin work — see avo-custom-ui).
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Avo Index Views
@@ -33,7 +35,7 @@ Use this skill when the request is about the **appearance or behavior of the ind
 
 **Not this skill:** inventing a brand-new view type (timeline, calendar, kanban) is plugin authoring — a ViewComponent inheriting `Avo::ViewTypes::BaseViewTypeComponent` registered from an engine. Mention it briefly and point to the **avo-custom-ui** skill and `https://docs.avohq.io/4.0/custom-view-types.md`. This skill only *enables and configures* built-in (or already-registered) view types.
 
-**License:** everything here is Community — no paid tier required.
+**License:** everything here is Community — no paid add-on required.
 
 ## Workflow
 

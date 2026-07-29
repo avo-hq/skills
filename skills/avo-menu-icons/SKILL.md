@@ -2,6 +2,8 @@
 name: avo-menu-icons
 description: Add icons to Avo menu items in config/initializers/avo.rb. Use when the user wants to populate icons for sidebar sections, groups, resources, links, and dashboards. Especially useful when migrating from Avo 3 to Avo 4.
 allowed-tools: Read, Edit, Glob
+metadata:
+  requires-gem: avo-menu (https://avohq.io/addons/menu-editor) — only for the initializer menu DSL; resource icons are Community
 ---
 
 # Add Icons to Avo Menu Items
@@ -23,7 +25,7 @@ There are two ways to add icons in Avo. Identify which one to use:
 
 ### Approach A — Initializer menu DSL
 
-Use this when `config/initializers/avo.rb` contains a `config.main_menu` or `config.profile_menu` block. Icons are added inline to the DSL calls inside those blocks.
+Use this when `config/initializers/avo.rb` contains a `config.main_menu` or `config.profile_menu` block. Icons are added inline to the DSL calls inside those blocks. The menu DSL requires the `avo-menu` paid add-on — if it's not installed, use Approach B instead.
 
 ### Approach B — Resource files
 

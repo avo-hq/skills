@@ -10,6 +10,8 @@ description: >-
   "duplicate the text field and extend it". NOT for using an existing type (`field :x, as: :select`)
   or adding a normal field to a resource — that is the avo-fields skill.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Author a custom Avo field type
@@ -23,7 +25,7 @@ Avo (a Rails admin framework) ships ~38 built-in field types. When none of them 
 
 If the request is really "just show attribute X as a picker" and a built-in type already does it (`:select`, `:radio`, `:stars`, `:code`, `:key_value`, …), stop and hand off to **avo-fields** — authoring a whole type is overkill.
 
-Custom fields are on the **Community (free)** tier.
+Custom fields are **Community (free)**.
 
 **Docs** (fetch on demand — don't rely on memory for exact helper/option names):
 - Docs map / index: https://docs.avohq.io/4.0/docs-map.md

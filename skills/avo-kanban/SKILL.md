@@ -2,6 +2,8 @@
 name: avo-kanban
 description: Install and configure Avo Kanban — database-backed, multi-resource drag-and-drop boards in the Avo admin where moving a card between columns writes a value onto a property of the underlying record. Use when the user wants a Trello / GitHub-Projects-style board, to organize records into columns by status or stage, a pipeline or workflow board (backlog → in progress → done), a sales pipeline / stage board, to drag records between stages, or to track tickets / tasks / issues on a board — and when they want to add boards, columns, or items; make a resource addable to a board; tailor the board picker search; add virtual status properties; customize the kanban card; or set up kanban authorization. Paid add-on, Beta.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-kanban — paid add-on (https://avohq.io/addons/kanban)
 ---
 
 # Avo Kanban Boards

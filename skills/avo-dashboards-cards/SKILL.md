@@ -11,6 +11,8 @@ description: >-
   auto-refreshing metrics on a wall display, a refresh button on a dashboard or on a single card, or
   caching a slow metric/chart query so the admin stops waiting on it.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-dashboards — paid add-on (https://avohq.io/addons/dashboards)
 ---
 
 # Avo Dashboards & Cards
@@ -20,7 +22,7 @@ A **dashboard** is a page that lays out **cards** in a grid; a **card** is a sel
 - **Dashboard file:** `app/avo/dashboards/<name>.rb`, class `Avo::Dashboards::<Name>` inheriting `Avo::Dashboards::BaseDashboard`. Cards are listed in its `def cards`.
 - **Card file:** `app/avo/cards/<name>.rb`, class `Avo::Cards::<Name>` inheriting one of the six base card classes (below).
 - **Parent:** a card's host — a dashboard *or* a resource. The docs (and this skill) say "parent" for whichever it is.
-- **License:** dashboards + cards are a **paid add-on** (bundled with the Pro tier and up, or installed standalone).
+- **License:** dashboards + cards are a **paid add-on** (the `avo-dashboards` gem).
 
 **Docs** — fetch on demand with WebFetch; prefer the raw `.md` (clean, no HTML):
 
@@ -34,7 +36,7 @@ Read the relevant guide before building anything non-trivial, and the reference 
 
 ## Install
 
-Dashboards are a **paid add-on**. They ship with the Pro tier and up (the `avo-pro` gem depends on `avo-dashboards`), and are also available as the standalone `avo-dashboards` add-on. If `bin/rails g avo:dashboard` errors with an unknown generator, the add-on isn't installed — point the user at https://avohq.io/addons/dashboards and stop.
+Dashboards are a **paid add-on** — the `avo-dashboards` gem. If `bin/rails g avo:dashboard` errors with an unknown generator, the add-on isn't installed — point the user at https://avohq.io/addons/dashboards and stop.
 
 Charts additionally need **chartkick**, which Avo does **not** bundle. Add it before building any chartkick card:
 

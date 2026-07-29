@@ -12,6 +12,8 @@ description: >-
   on the show page, wire a button to a Turbo Frame or a Stimulus controller, add a mailto: or "open
   in Stripe" link to a record, or move too many buttons into a dropdown. Paid add-on.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-custom_controls — paid add-on (https://avohq.io/addons/custom-controls)
 ---
 
 # Avo Custom Controls

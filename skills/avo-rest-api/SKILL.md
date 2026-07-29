@@ -2,6 +2,8 @@
 name: avo-rest-api
 description: Expose a JSON REST API over every Avo resource with the `avo-api` add-on — list/read/create/update/delete plus read-only association traversal, reusing each resource's fields, view visibility, and authorization, with no per-resource controllers. Bearer tokens are managed from the Avo UI (create, reveal-once, disable, revoke) and gated by an opt-in, per-token permission matrix; a code hook (`setup_authentication`) covers HTTP Basic / API-key / public schemes. Use when the user wants to expose a JSON API for a mobile app, let an external service or SPA read/write records over HTTP, add a REST API without writing controllers, issue API tokens for third-party or server-to-server access, give the frontend an API backed by the admin, ship a public read-only API for a resource, or build a webhook/integration that pulls records — whether they say it in Avo terms (`mount_avo_api`, `avo-api`, `avo_api_tokens`, `setup_authentication`, permission grants, token pepper) or plain terms ("programmatic access to my models", "server-to-server access to admin data", "an API for the mobile app").
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-api — paid add-on (https://avohq.io/addons/api)
 ---
 
 # Avo REST API
@@ -10,7 +12,7 @@ The `avo-api` add-on serves a JSON REST API for **every Avo resource** — the r
 
 The API is **closed by default and security-forward**. Authentication is either a UI-managed **Bearer token** or a code hook you override; access is an **opt-in permission matrix** (a token with no grants can reach nothing). Get the mounting, the token pepper, and the grant model right and the rest follows.
 
-- **Gem:** `avo-api`, from the private gem server (`packager.dev`). **Paid add-on** ([avohq.io/addons/json-api](https://avohq.io/addons/json-api)) — state this up front when scoping the work.
+- **Gem:** `avo-api`, from the private gem server (`packager.dev`). **Paid add-on** ([avohq.io/addons/api](https://avohq.io/addons/api)) — state this up front when scoping the work.
 - **Migration tables:** `avo_api_tokens` and `avo_api_permission_grants`.
 - **Config:** an `Avo::Api.configure` block in `config/initializers/avo.rb` (`manage_tokens_if`), plus the token pepper in credentials/ENV and `mount_avo_api` in `config/routes.rb`.
 
@@ -294,7 +296,7 @@ When done, tell the user:
 
 - **Files touched** (full paths): `Gemfile`, `config/routes.rb`, `config/initializers/avo.rb`, the copied migration, any credentials/ENV change, and any generated controller under `app/controllers/avo/api/resources/v1/` — plus the generator command(s) run.
 - **The mount** shape and resulting base URL (`/api`, a custom path, or a subdomain), and an explicit confirmation it sits **outside** any `authenticate` block.
-- **Prerequisites still owed by the user:** the `avohq.io/addons/json-api` license (paid add-on), the gem-server token to bundle (**avo-setup**), the **token pepper** (creation/auth fail closed until it's set), and enabling `manage_tokens_if` so someone can mint tokens.
+- **Prerequisites still owed by the user:** the `avohq.io/addons/api` license (paid add-on), the gem-server token to bundle (**avo-setup**), the **token pepper** (creation/auth fail closed until it's set), and enabling `manage_tokens_if` so someone can mint tokens.
 - **Which auth path** you set up (Bearer tokens vs a `setup_authentication` code hook) and, for the code path, that it keeps Pundit (**avo-authorization**) and needs a working `current_user` (**avo-authentication**).
 - **The permission model:** that it's opt-in from zero, which grants a client needs (`resource × verb`), that a token with no grants is `403` everywhere, and that writes require a token (the default list is read-only).
 - Any **custom controller** overrides you added (auth, CSRF, serialization) and the fields/views that shape the response.

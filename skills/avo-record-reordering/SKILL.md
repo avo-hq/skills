@@ -2,13 +2,15 @@
 name: avo-record-reordering
 description: Let admins arrange records in a persistent, user-defined order in an Avo resource — via up/down/top/bottom buttons or drag-and-drop on the Index or has_many association view — by configuring the `self.ordering` resource attribute in `app/avo/resources/<name>.rb`. Use when the user wants to reorder records, add up/down (move higher/lower) arrows, make a list sortable by position, drag-and-drop to rearrange rows, order carousel slides / menu items / gallery images / steps, add a position field and let staff arrange the order, or persist a manual sort order for a table. Pairs with acts_as_list.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-record_reordering — paid add-on (https://avohq.io/addons/record-reordering)
 ---
 
 # Avo Record Reordering
 
 Record reordering lets admins arrange records in a specific, persistent order — reordering `Slide`s in a `Carousel`, `MenuItem`s in a `Menu`, gallery images, or ordered steps — using move buttons (up / down / to-top / to-bottom) or drag-and-drop on the **Index** view or a `has_many` **association** view. It's configured entirely through one class attribute, `self.ordering`, on the resource at `app/avo/resources/<name>.rb` — there is **no generator**; you add the attribute by hand.
 
-**This is a paid add-on.** Record reordering ships in a separate licensed package and only works on installs that have the add-on enabled. Say so up front if the user hasn't already confirmed they have it — the config below is inert without the license.
+**This is a paid add-on** (`avo-record_reordering` gem). Record reordering ships in a separate licensed package and only works on installs that have the add-on enabled. Say so up front if the user hasn't already confirmed they have it — the config below is inert without the license.
 
 Avo doesn't move records itself: each control is a plain lambda you write, so the actual position change is delegated to your model — most naturally the [`acts_as_list`](https://github.com/brendon/acts_as_list) gem (which provides `move_higher` / `move_lower` / `move_to_top` / `move_to_bottom` / `insert_at`), or your own positioning logic.
 

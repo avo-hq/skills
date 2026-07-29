@@ -2,6 +2,8 @@
 name: avo-audit-logging
 description: Track and visualize who changed, viewed, or acted on records in an Avo admin — an activity timeline, changeset diffs, and revert — powered by the Enterprise `avo-audit_logging` gem on top of `paper_trail` (or `audited`). Use when the user wants an audit trail / activity log for the admin, to see who edited a record and when, show a history or timeline of changes on a record, diff a changeset of an update, revert a record to a previous version, log every admin action for compliance, record who viewed a record, add accountability across the admin, or show all activity by a given user.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-audit_logging — Enterprise (https://avohq.io/pricing)
 ---
 
 # Avo Audit Logging
