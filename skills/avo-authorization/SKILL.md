@@ -13,6 +13,8 @@ description: >-
   role", "gate the reorder/search/actions buttons", "make the admin read-only for support staff", or
   "different permissions per role".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-authorization — paid add-on (https://avohq.io/addons/authorization)
 ---
 
 # Avo Authorization
@@ -21,7 +23,7 @@ Avo authorizes every resource, button, action, association panel, and file field
 
 - **Files:** `app/policies/<model>_policy.rb`, one per model (e.g. `PostPolicy` for `Avo::Resources::Post`). Regular Pundit policies — Avo just calls extra methods on them.
 - **Config:** one line in `config/initializers/avo.rb` — `config.authorization_client = :pundit`.
-- **License:** authorization is a **paid add-on** ([avohq.io/addons/authorization](https://avohq.io/addons/authorization)). State this up front if the user is scoping the work.
+- **License:** authorization is a **paid add-on** (`avo-authorization` gem — [avohq.io/addons/authorization](https://avohq.io/addons/authorization)). State this up front if the user is scoping the work.
 
 **Docs** — fetch on demand with WebFetch; prefer the raw `.md` (clean, no HTML):
 

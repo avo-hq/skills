@@ -2,6 +2,8 @@
 name: avo-authentication
 description: Tell Avo who the current user is, gate access to the admin, and wire up roles, the sidebar profile widget, and the sign-out link — all in config/initializers/avo.rb and routes.rb. Use when the user wants to set config.current_user_method, integrate Devise or the Rails 8 auth scaffold, restrict Avo with authenticate_with or a route-level `authenticate :user`, add lightweight is_admin?/is_developer? roles, or fix the profile/sign-out UI — including Rails-shaped requests with no mention of Avo like "put the admin behind login", "require login to see the admin", "only let admins into the admin panel", "the admin shows 'Avo user' instead of my name", "add a logout button to the admin", "show the signed-in user's avatar in the sidebar", or "the admin doesn't know who's logged in".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Avo Authentication
@@ -19,7 +21,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every co
 - Rails 8 auth scaffold guide: https://docs.avohq.io/4.0/guides/rails-authentication-scaffold.md
 - Authorization (the sibling concern): https://docs.avohq.io/4.0/authorization.md
 
-License: **Community** (built into every Avo install — no paid tier required).
+License: **Community** (built into every Avo install — no paid add-on required).
 
 ## When this applies
 

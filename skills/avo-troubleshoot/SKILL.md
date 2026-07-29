@@ -8,6 +8,8 @@ description: >-
   Avo; `WebMock::NetConnectNotAllowedError` for clerk-1/clerk-2.avohq.io; exploded/missing icons
   after an upgrade. Also "why is my Avo field not showing", "my admin broke after bundle update".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Troubleshoot a broken Avo app
@@ -58,7 +60,7 @@ Option names changed between v3 and v4 (see the [upgrade section](#v3--v4-upgrad
 
 ```bash
 bundle show avo          # prints the gem's path — grep it for the option
-bundle show avo-pro      # feature gems live in their own gems in v4
+bundle show avo-dashboards   # each add-on lives in its own gem in v4
 grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 ```
 
@@ -220,7 +222,7 @@ Only needed if you explicitly disable outbound connections in tests. → `testin
 
 ### `bundle install` can't fetch `avo-*` gems
 
-Paid/private gems (`avo-pro`, `avo-advanced`, and the v4 feature gems) are served from `packager.dev` and need a **Gem Server Token** that Bundler can see.
+Paid add-on gems are served from `packager.dev` and need a **Gem Server Token** that Bundler can see.
 
 - **401 Unauthorized** → Bundler doesn't have the token. Set it as an environment variable Bundler reads, or in the global bundle config:
 
@@ -231,7 +233,7 @@ Paid/private gems (`avo-pro`, `avo-advanced`, and the v4 feature gems) are serve
 
 - **`.env` does not work.** Bundler does not load `.env`, so putting the token there silently fails. Use a real environment variable (via `export`, the host's env settings, CI secrets, or a Docker/Kamal build secret).
 - **403 Forbidden inside a sandbox / cloud agent** (Claude Code cloud, Cursor background agents, restricted egress). If the token *is* set correctly, a 403 usually means a **network allowlist is blocking `packager.dev`**, not bad auth. Add `packager.dev` to the environment's allowed hosts and retry.
-- **v4 gem split.** In Avo 4, `avo-pro` and `avo-advanced` are being phased out — each feature ships as its own gem (`avo-dashboards`, `avo-menu`, `avo-advanced_search`, `avo-authorization`, `avo-record_reordering`, `avo-dynamic_filters`, `avo-nested`, …). If a feature vanished after upgrading, you likely need to add its specific gem. See the upgrade section.
+- **v4 gem split.** In Avo 4 each feature ships as its own add-on gem (`avo-dashboards`, `avo-menu`, `avo-advanced_search`, `avo-authorization`, `avo-record_reordering`, `avo-dynamic_filters`, `avo-nested`, …); the legacy v3 bundle gems (`avo-pro`, `avo-advanced`) are gone. If a feature vanished after upgrading, you likely need to add its specific gem. See the upgrade section.
 
 → `gem-server-authentication.html`
 
@@ -304,7 +306,7 @@ These are the ones that break a "working" app without any error:
 | `Avo::Index::ResourceTableComponent` / `ResourceMapComponent` | `Avo::ViewTypes::TableComponent` / `MapComponent` | update `self.components` keys |
 | `config.disabled_features = [:global_search]` | `config.global_search = { enabled: false }` | |
 | `config.full_width_index_view = true` | `config.container_width = { index: :full }` | |
-| `avo-pro` / `avo-advanced` | individual feature gems | see the [gem split](#bundle-install-cant-fetch-avo--gems) |
+| `avo-pro` / `avo-advanced` (legacy v3 bundles) | individual add-on gems | see the [gem split](#bundle-install-cant-fetch-avo--gems) |
 
 "Exploded" layout, blank avatars/covers, or off colors after an upgrade are the **manual-verification** items — tests won't catch them. Check icons (Heroicons → Tabler), avatar/cover rendering, and any custom CSS referencing old `--avo-*` variables or Algolia `.aa-*` selectors (the searchable-association picker and global search were rewritten without Algolia).
 

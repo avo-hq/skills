@@ -2,6 +2,8 @@
 name: avo-notifications
 description: Add and send in-app notifications in an Avo admin panel with the avo-notifications add-on — a bell dropdown in the navbar plus a full notifications resource, sent with `Avo::Notifications.send(to:, title:, ...)` from actions, model callbacks, or jobs, with severity levels, type tags, up to 3 action buttons, per-recipient read/saved/done state, and optional real-time delivery over ActionCable. Use when the user wants to notify admins when an order comes in, tell a user their export/report is ready, alert admins about a signup spike, ping a reviewer when something needs approval, add an in-app inbox / notification center / bell badge, let admins mark messages read, push a maintenance message to all users, add Approve/Reject buttons to an alert, or get real-time notifications without a page refresh.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-notifications — paid add-on (https://avohq.io/addons/notifications)
 ---
 
 # Avo Notifications
@@ -10,7 +12,7 @@ Avo Notifications is a **paid add-on** that gives an Avo admin panel an in-app n
 
 - **Send API:** `Avo::Notifications.send(to:, title:, body:, level:, notification_type:, url:, sender:, buttons:)` (aliased `Avo::Notifications.notify`).
 - **Recipient-owned:** there are no shared "global" rows — every recipient gets their own row, so read/saved/done state is always per user.
-- **License:** paid add-on ([avohq.io/addons/notifications](https://avohq.io/addons/notifications)). ActionCable is optional and only needed for real-time delivery.
+- **License:** paid add-on (`avo-notifications` gem — [avohq.io/addons/notifications](https://avohq.io/addons/notifications)). ActionCable is optional and only needed for real-time delivery.
 
 **Docs** — fetch on demand with WebFetch; prefer the raw `.md` (clean, no HTML):
 

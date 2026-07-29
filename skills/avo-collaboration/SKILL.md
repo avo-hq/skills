@@ -2,6 +2,8 @@
 name: avo-collaboration
 description: Add comments, emoji reactions, and an automatic change-log timeline to an Avo record through the avo-collaboration add-on. Use when the user wants a team discussion or notes thread next to a record's data, emoji reactions on comments, a timeline/activity feed on a record's page, to automatically log when a field changes (e.g. status), to let users delete their own comments, or team collaboration inside the admin. Covers installing the add-on, enabling it per resource with `self.collaboration` (author name, watchers, reactions), placing the timeline with `collaboration_timeline`, the three authorization policy methods, and extending the collaboration models.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-collaboration — paid add-on, Beta (https://avohq.io/addons/collaboration)
 ---
 
 # Avo Collaboration

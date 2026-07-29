@@ -11,6 +11,8 @@ description: >-
   WebMock::NetConnectNotAllowedError for clerk-1/clerk-2.avohq.io, disable_net_connect blocking a
   license check in the test environment.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Test an Avo app

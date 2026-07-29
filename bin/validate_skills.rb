@@ -36,6 +36,7 @@ Dir.glob("#{root}/skills/*/SKILL.md").sort.each do |path|
   expected = File.basename(File.dirname(path))
   errors << "#{rel}: name is #{data["name"].inspect}, expected #{expected.inspect}" unless data["name"] == expected
   errors << "#{rel}: missing description" if data["description"].to_s.strip.empty?
+  errors << "#{rel}: missing metadata.requires-gem (\"none — Community\" or the gem name)" if data.dig("metadata", "requires-gem").to_s.strip.empty?
 end
 
 if errors.empty?

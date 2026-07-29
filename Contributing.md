@@ -26,8 +26,12 @@ A skill covers a whole feature area — creating, configuring, **and** troublesh
 name: avo-fields
 description: <one sentence on what it does, then "Use when the user wants to …">
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 ```
+
+**`metadata.requires-gem` is required** — it marks which paid gem (if any) the user's app needs for this skill's feature. `none — Community` when the free `avo` gem covers everything; otherwise the exact gem name(s) plus a short qualifier, e.g. `avo-custom_controls — paid add-on` or `avo-advanced_search — only for searchable associations; the rest is Community`. Gem names come from [avohq.io/gems](https://avohq.io/gems); add-on-to-bundle mapping is on [avohq.io/pricing](https://avohq.io/pricing). The body must also name the gem in its license line so the agent surfaces it to the user (frontmatter isn't loaded into context when the skill runs).
 
 **The `description` is the trigger — it's the whole ballgame.** It must carry both:
 
@@ -56,7 +60,7 @@ Add-on skills also get an `## Install` section (gem, generator, migration) near 
 
 - **Link the docs, don't inline them.** Anchor on `https://docs.avohq.io/4.0/docs-map.md`, then link the specific pages the skill needs and instruct the agent to fetch them on demand. Inline only the common-path DSL and the gotchas. This is Avo's house style and it keeps skills from going stale on every doc edit.
 - **Use raw-markdown doc URLs**: `https://docs.avohq.io/4.0/<page>.md`. Both `.md` and `.html` resolve, but `.md` gives an agent clean markdown instead of a rendered page.
-- **State the license tier** whenever it isn't plain Community — paid add-on or Enterprise — and name any companion gem the feature needs (e.g. `:money` needs `avo-money_field` + `money-rails`; `:location` needs `mapkick-rb`, *not* `mapkick`). Emitting DSL for a gem the app doesn't have is the most common way a generated resource breaks.
+- **State the license** whenever it isn't plain Community — paid add-on or Enterprise — and name any companion gem the feature needs (e.g. `:money` needs `avo-money_field` + `money-rails`; `:location` needs `mapkick-rb`, *not* `mapkick`). Emitting DSL for a gem the app doesn't have is the most common way a generated resource breaks.
 - **Cross-link sibling skills instead of duplicating them.** If a topic is owned by another skill, point at it.
 - **Verify against the source, not memory.** Check the DSL against the docs *and* the gem source before writing. Option names changed a lot in v4.
 - **Never paste VitePress artifacts.** Doc snippets contain `[!code ++]` / `[!code highlight]` markers, `:::info` / `:::warning` / `:::code-group` containers, and components like `<Option>`, `<Image>`, `<FieldTypesList/>`. Strip all of it — it renders as noise in a skill. Quick check before committing:
@@ -87,7 +91,7 @@ The procedure:
 
 1. **Find the sources** for the skill with the snippet above.
 2. **Fetch the current pages** (`https://docs.avohq.io/4.0/<page>.md`) — or read them from a local `docs` checkout.
-3. **Compare against the skill** — has any DSL, option name, default, generator flag, license tier, or gotcha drifted? Has a new option appeared that belongs in `## Key options`?
+3. **Compare against the skill** — has any DSL, option name, default, generator flag, license, or gotcha drifted? Has a new option appeared that belongs in `## Key options`?
 4. **Edit in place.** Preserve the structure, the section order, and the voice. Only change what actually drifted — a docs rewording with no API change usually needs no edit at all.
 5. **Re-run the VitePress-artifact check** above, since new snippets get pasted in during a refresh.
 6. **Sanity-check the `description`** — if the feature gained a capability, the trigger list probably needs a new phrase.
