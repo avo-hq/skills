@@ -8,8 +8,8 @@ description: >-
   of signups over time, revenue graphed by month, a pie/bar/line/area chart of X, a big number / KPI
   / metric, a total-users or count-of-active-records tile, a leaderboard or top-10 table, a list of
   latest sign-ups, a summary panel on a record's show page, an embedded map or iframe in the admin,
-  auto-refreshing metrics on a wall display, a refresh button on a dashboard, or caching a slow
-  metric/chart query so the admin stops waiting on it.
+  auto-refreshing metrics on a wall display, a refresh button on a dashboard or on a single card, or
+  caching a slow metric/chart query so the admin stops waiting on it.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
 ---
 
@@ -110,10 +110,11 @@ Every card is a class in `app/avo/cards/`. Pick the base class for the type, set
 - `self.display_header` — `false` hides the label + range dropdown so content fills the card flush (maps, iframes). Boolean or Proc (`card`, `parent`, `dashboard`, `resource` in scope).
 - `self.visible` — Boolean or Proc (`context`, `params`, `parent`, `dashboard`, `resource`, `card` in scope).
 - `self.refresh_every` — a duration (e.g. `10.minutes`); Avo reloads the card in the background.
+- `self.refresh_button` — `true` renders a manual refresh control on this card (default `false`).
 - `self.cache_for` — a duration; caches the card's `query` result for that long (see [caching](#cache-an-expensive-query)).
 - `self.ranges` + `self.initial_range` — a range dropdown in the header (see below).
 
-Every card also renders a **manual refresh control** — nothing to configure, no way to opt out, present on every card type. It sits at the end of the header, or floats in the card's top corner when the card renders no header. It reloads only that card, keeping the viewer's selected range and any dashboard filters. A dashboard can add one control that refreshes *all* its cards with `self.refresh_button = true` (off by default — it runs every card's query at once).
+A card can carry a **manual refresh control**, opted into per card with `self.refresh_button = true` (default `false`). It sits at the end of the header, or floats in the card's top corner when the card renders no header. It reloads only that card, keeping the viewer's selected range and any dashboard filters. Put it on cards where re-running the query means something — an HTML or partial card re-renders identical content, so a control there does nothing. A dashboard can add one control that refreshes *all* its cards with `self.refresh_button = true` (same name, same default, but independent — setting it on the dashboard does not turn on the cards' own controls, and the dashboard button reloads every card whether or not the cards carry one).
 
 Most settings accept a Proc, evaluated through `Avo::ExecutionContext` with `parent`, `resource`, `dashboard`, `card`, `arguments`, and `params` available.
 
@@ -332,7 +333,7 @@ def cache_key
 end
 ```
 
-Clicking a card's refresh control bypasses the cache and rewrites the entry (only the clicker's, since the key is per user). `refresh_every` polling does **not** bypass it — pairing the two is how you poll a card often while querying rarely.
+Clicking a card's refresh control (where `refresh_button` is on) bypasses the cache and rewrites the entry (only the clicker's, since the key is per user). `refresh_every` polling does **not** bypass it — pairing the two is how you poll a card often while querying rarely.
 
 ## Gotchas
 
@@ -341,6 +342,7 @@ Clicking a card's refresh control bypasses the cache and rewrites the entry (onl
 - **Table/list records must have a registered Avo resource.** Cells render through the model's resource; a model with no `Avo::Resources::*` will error. Cross-check with the **avo-resources** skill.
 - **Table/list are top-N only.** No pagination, no sorting — always cap `query` with `limit`. For the full experience, send the user to that resource's Index instead.
 - **`refresh_every` reloads the whole card**, resetting the scroll position of a tall table/list. Prefer it on short cards or metrics/charts.
+- **`refresh_button` is a class attribute, not a registration override.** Set it in the card class; passing `refresh_button:` to `card Avo::Cards::X, …` raises `ArgumentError` — it isn't in the overridable keys.
 - **`cache_for` does nothing on HTML and partial cards.** They build their content at render time instead of running a `query`, so there's no result to store — wrap the markup in Rails' own `cache` block instead.
 - **Outside production the cache store is per-machine.** `Avo.configuration.cache_store` defaults to a file store under `tmp/cache`, so a multi-server staging environment caches separately on each box. Set `config.cache_store` in the Avo initializer to share it (see **avo-performance**).
 - **HTML card — never build the ERB template string from user input.** Interpolated ERB values are auto-escaped, but a template assembled from user input is a server-side template injection. Pass dynamic values through ERB tags or `render inline: …, locals: {…}`.
@@ -356,5 +358,5 @@ When done, tell the user:
 
 - The dashboard file(s) created/edited (`app/avo/dashboards/<name>.rb`) and each card file (`app/avo/cards/<name>.rb`) with its type.
 - Where the cards render — which dashboard, or which resource + view method (`index_cards`/`show_cards`/`display_cards`/`form_cards`/`cards`).
-- Key settings applied per card (`cols`/`rows`, `ranges`/`initial_range`, `refresh_every`, `cache_for`, `prefix`/`suffix`/`format`, `chart_type`, `row_url`) and any `arguments`/registration overrides, plus `refresh_button` if you turned it on for a dashboard.
+- Key settings applied per card (`cols`/`rows`, `ranges`/`initial_range`, `refresh_every`, `cache_for`, `prefix`/`suffix`/`format`, `chart_type`, `row_url`) and any `arguments`/registration overrides, plus `refresh_button` wherever you turned it on — on a card, on the dashboard, or both.
 - Follow-ups the user still owes: adding `gem "chartkick"` (and running `bundle`), confirming Avo 4.1+ for html/table/list cards, registering an Avo resource for any model shown in a table/list card, i18n keys for `global_ranges`, and any `visible`/`authorize` policy wiring.
