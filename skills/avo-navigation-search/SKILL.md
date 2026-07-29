@@ -13,6 +13,8 @@ description: >-
   staff look up users by email", "add a keyboard shortcut to jump to Orders", "collapse the menu
   sections by default".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-menu (https://avohq.io/addons/menu-editor), avo-advanced_search (https://avohq.io/addons/global-search) — the rest is Community
 ---
 
 # Avo Navigation & Search
@@ -27,7 +29,7 @@ Two files do almost all the work:
 **Licensing — state this up front, it changes what you can offer:**
 
 - The **menu editor** (`main_menu` / `profile_menu` / `header_menu` DSL) is a **paid add-on** (`avo-menu`). Without it, Avo auto-generates the sidebar from registered resources and you tune the menu only through `self.visible_on_sidebar` / `self.icon` / `self.hotkey` on each resource.
-- **Global search** (the Cmd+K palette) is a **paid add-on**. Without it, per-resource `self.search` still gives each resource its own Index search bar.
+- **Global search** (the Cmd+K palette) is a **paid add-on** (`avo-advanced_search`). Without it, per-resource `self.search` still gives each resource its own Index search bar.
 - **Per-resource `self.search`, breadcrumbs, and keyboard shortcuts are Community** — always available.
 
 If the user's install lacks the add-on, say so and fall back to the Community path rather than writing DSL that won't load.
@@ -257,7 +259,7 @@ self.search = {
 }
 ```
 
-`search_type` is `:resource`, `:global`, or `:association`. It is **injected only by the paid search layer** (avo-pro / avo-advanced_search) — on a Community-only install the local is undefined and referencing it raises. The kanban card picker doesn't inject it (or a `q` local) either. Guard with `defined?(search_type)` when a Community install or the kanban picker might hit the proc; the kanban picker reads the term from `params[:q]`.
+`search_type` is `:resource`, `:global`, or `:association`. It is **injected only by the paid search layer** (`avo-advanced_search`) — on a Community-only install the local is undefined and referencing it raises. The kanban card picker doesn't inject it (or a `q` local) either. Guard with `defined?(search_type)` when a Community install or the kanban picker might hit the proc; the kanban picker reads the term from `params[:q]`.
 
 ### Authorize search
 
@@ -405,6 +407,6 @@ When done, tell the user:
 
 - Which file(s) you edited (full paths) — the initializer, which resource file(s), and/or which custom-page controller.
 - What you changed: menu structure (sections/groups/items added, reordered, or hidden), which `self.search` procs you added and the fields/associations they cover, global-search settings, breadcrumbs, or hotkeys.
-- Any **add-on** the change depends on (`avo-menu` for the menu DSL, the global-search add-on for Cmd+K) and whether it appears to be installed.
+- Any **add-on** the change depends on (`avo-menu` for the menu DSL, `avo-advanced_search` for Cmd+K global search) and whether it appears to be installed.
 - Any **prerequisite still needed**: a policy method (`index?` for `all_resources`, `search?` for search — see **avo-authorization**), `ransackable_attributes` on the searched model, `self.standalone = true` on a menu action, or `gem "ransack"`.
 - Note when you fell back to a Community path (per-resource `visible_on_sidebar` / `self.search`) because an add-on wasn't present.

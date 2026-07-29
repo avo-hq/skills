@@ -18,6 +18,8 @@ description: >-
   from the form", "let admins pick the author while editing the post", or "link
   these two models in the admin".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-advanced_search (https://avohq.io/addons/searchable-associations) — only for searchable associations; the rest is Community
 ---
 
 # Avo Associations
@@ -141,7 +143,7 @@ The extra fields render inside the attach modal and their values persist on the 
 
 When the target has too many records for a dropdown, `searchable` swaps it for a type-to-search picker.
 
-- **Paid add-on** — [advanced-search](https://avohq.io/addons/advanced-search). Confirm the license before proposing it.
+- **Paid add-on** (`avo-advanced_search` gem) — [searchable-associations](https://avohq.io/addons/searchable-associations). Confirm the license before proposing it.
 - **Needs a query source, or the picker is silently empty.** Supply it either on the target resource (`self.search = { query: -> { ... } }`, shared by every picker pointing at it) or field-level inside `searchable: { query: -> { ... } }` (that picker only; overrides the resource-level one).
 
 Boolean form — reuse the target resource's `self.search`:

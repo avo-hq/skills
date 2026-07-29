@@ -2,6 +2,8 @@
 name: avo-admin-config
 description: Configure Avo's app-wide admin settings in config/initializers/avo.rb via Avo.configure — app name, timezone/currency, per-page and index behavior, layout width, home redirect, open-in-editor links, and the other global knobs that don't belong to a single feature. Use when the user wants to change how many records per page, rename the admin / change the app name, set the timezone or currency for the admin, default the index to grid view, make the admin full-width, keep clicking a row from opening the record, skip the show view / go straight to edit, open Avo files in Cursor or VS Code from the UI, keep the sidebar always open, redirect the admin home to a dashboard, add a class to the body tag, make rows denser, widen the sidebar or turn off sidebar resizing, persist filters/pagination across requests, or opt out of usage metadata.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — Community
 ---
 
 # Avo Admin Configuration
@@ -132,7 +134,7 @@ config.turbo = -> { { instant_click: true } }             # Turbo behavior insid
 config.default_url_options = [:account_id]                # params appended to every generated path (route multitenancy)
 config.logger = -> { ActiveSupport::Logger.new(Rails.root.join("log", "avo.log")) }
 config.exclude_from_status = ["license_key", "ip"]        # items hidden on /avo_private/status (license_key hidden by default)
-config.send_metadata = false                              # opt out of usage metadata (community tier only)
+config.send_metadata = false                              # opt out of usage metadata (Community licenses only)
 ```
 
 ## Gotchas

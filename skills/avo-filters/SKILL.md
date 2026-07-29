@@ -2,6 +2,8 @@
 name: avo-filters
 description: Add and configure filtering on an Avo resource's Index view — basic filters (developer-written Ruby filter classes), dynamic filters (user-built ad-hoc filtering via `filterable` fields and `dynamic_filter`), and scopes (one-click segment tabs and default views). Use when the user wants to filter, segment, or set a default view for the records on a resource index — e.g. "filter projects by status", "filter users by role", "filter by a date range", "let users build their own ad-hoc filters", "filter by an association", "only show active records by default", "hide soft-deleted by default", "add a tab for admin/active users", "segment orders into paid/unpaid tabs", "show a count next to each tab", or "hide the All tab". Covers the avo:filter and avo:scope generators, def filters and def scopes, ransackable_attributes, and default scopes.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: avo-dynamic_filters (https://avohq.io/addons/dynamic-filters), avo-scopes (https://avohq.io/addons/scopes) — basic filters are Community
 ---
 
 # Filter and segment an Avo resource index
@@ -43,7 +45,7 @@ Quick disambiguation:
 
 If the user's own words don't settle it, ask one clarifying question rather than guessing (e.g. "Do you want a fixed 'Status' filter you control, or should users build their own filters?").
 
-**License gate:** basic filters ship in Avo's **Community** edition. **Dynamic filters and scopes are paid add-ons.** If the routing lands on dynamic filters or scopes, mention the add-on requirement in your report so the user isn't surprised when the DSL is present but nothing renders on an unlicensed install.
+**License gate:** basic filters ship in Avo's **Community** edition. **Dynamic filters and scopes are paid add-ons** (`avo-dynamic_filters` and `avo-scopes` gems). If the routing lands on dynamic filters or scopes, mention the add-on requirement in your report so the user isn't surprised when the DSL is present but nothing renders on an unlicensed install.
 
 ---
 

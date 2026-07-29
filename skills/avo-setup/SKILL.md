@@ -1,12 +1,14 @@
 ---
 name: avo-setup
-description: Install Avo, mount it in `config/routes.rb`, authenticate the private gem server, and set the license key. Use when the user wants to install Avo, add an admin panel to a Rails app, mount the admin at a path/scope/nested path/subdomain (e.g. `/backoffice`, `admin.myapp.com`), pick an Avo tier (`avo` / `avo-pro` / `avo-advanced` / `avo-everything`), fix a `403 Forbidden` pulling a private or paid Avo gem, can't bundle the paid gem, set the gem-server token on Heroku/Hatchbox/GitHub Actions/Docker/Kamal, deploy the admin when the gem won't install, add or wire a license key, fix an admin that says unlicensed or shows a license-timeout badge, or append custom routes inside the Avo engine.
+description: Install Avo, mount it in `config/routes.rb`, authenticate the private gem server, and set the license key. Use when the user wants to install Avo, add an admin panel to a Rails app, mount the admin at a path/scope/nested path/subdomain (e.g. `/backoffice`, `admin.myapp.com`), add paid Avo add-on gems (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …), fix a `403 Forbidden` pulling a private or paid Avo gem, can't bundle the paid gem, set the gem-server token on Heroku/Hatchbox/GitHub Actions/Docker/Kamal, deploy the admin when the gem won't install, add or wire a license key, fix an admin that says unlicensed or shows a license-timeout badge, or append custom routes inside the Avo engine.
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
+metadata:
+  requires-gem: none — this skill installs `avo` plus any paid add-on gems
 ---
 
 # Avo Setup
 
-Getting Avo into a Rails app is four moving parts: **install** the right gem tier, **authenticate** the private gem server if the tier is paid, **mount** the engine in `config/routes.rb`, and **license** it for production. Avo ships as a family of gems — the `avo` Community gem is free on rubygems.org; the paid tiers (`avo-pro`, `avo-advanced`, `avo-everything`) live on Avo's private server at [`packager.dev`](https://packager.dev) and need a Gem Server Token to bundle. One `mount_avo` call in the routes file mounts Avo and every engine it registers, so a subdomain, a scope, or a nested path is a routing detail on that single call. This skill covers install → gem-server auth → mount → license, plus appending your own routes inside the engine. What each per-app knob in `config/initializers/avo.rb` does (`app_name`, `per_page`, `container_width`, …) belongs to the **avo-admin-config** skill; gating who can reach the admin by wrapping `mount_avo` in `authenticate :user do…end` is **avo-authentication**; deep license/gem-auth failure diagnosis is **avo-troubleshoot**.
+Getting Avo into a Rails app is four moving parts: **install** the right gems, **authenticate** the private gem server if any are paid, **mount** the engine in `config/routes.rb`, and **license** it for production. Avo ships as a family of gems — the `avo` Community gem is free on rubygems.org; each paid feature is its own add-on gem (`avo-dashboards`, `avo-dynamic_filters`, `avo-kanban`, …) served from Avo's private server at [`packager.dev`](https://packager.dev) and needs a Gem Server Token to bundle. One `mount_avo` call in the routes file mounts Avo and every engine it registers, so a subdomain, a scope, or a nested path is a routing detail on that single call. This skill covers install → gem-server auth → mount → license, plus appending your own routes inside the engine. What each per-app knob in `config/initializers/avo.rb` does (`app_name`, `per_page`, `container_width`, …) belongs to the **avo-admin-config** skill; gating who can reach the admin by wrapping `mount_avo` in `authenticate :user do…end` is **avo-authentication**; deep license/gem-auth failure diagnosis is **avo-troubleshoot**.
 
 ## Docs
 
@@ -21,7 +23,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 
 ## When this applies
 
-**Explicit (Avo named):** "install Avo", "add the Avo gem", "which Avo tier / `avo` vs `avo-pro` vs `avo-advanced` vs `avo-everything`", "mount Avo at `/admin`", "put Avo on a subdomain", "set the Avo license key", "add my Gem Server Token", "`BUNDLE_PACKAGER__DEV`", "append a route inside the Avo engine".
+**Explicit (Avo named):** "install Avo", "add the Avo gem", "add an Avo add-on gem (`avo-dashboards`, `avo-kanban`, …)", "mount Avo at `/admin`", "put Avo on a subdomain", "set the Avo license key", "add my Gem Server Token", "`BUNDLE_PACKAGER__DEV`", "append a route inside the Avo engine".
 
 **Implicit (Rails-shaped, no mention of Avo):** "add an admin panel to my Rails app", "mount the admin at `/backoffice`", "put the admin on `admin.myapp.com`", "the admin should live under `/uk/admin`", "`403 Forbidden` pulling a private gem", "can't bundle the paid gem", "the paid gem won't install on Heroku/Kamal", "set up the gem token in CI/Docker", "deploy the admin and the gem is missing", "the admin says it's unlicensed", "there's a license-timeout badge in the admin", "I want an extra route in the admin's router".
 
@@ -39,14 +41,9 @@ Avo needs, in the target app:
 
 If any are missing, fix that before installing — otherwise the install "succeeds" but the admin won't boot.
 
-### 2. Pick the tier and add it to the Gemfile
+### 2. Pick the gems and add them to the Gemfile
 
-The `avo` Community gem is free and comes from rubygems.org. Paid features ship as add-on gems from the private server, grouped into bundles:
-
-- **`avo`** — Community (free): resources, most fields, sorting, filtering, actions, associations, appearance, i18n (~70% of Avo).
-- **`avo-pro`** — Dashboards + Menu Editor.
-- **`avo-advanced`** — everything in `avo-pro` + Dynamic Filters.
-- **`avo-everything`** — every add-on Avo offers.
+The `avo` Community gem is free and comes from rubygems.org. It covers resources, most fields, sorting, filtering, actions, associations, appearance, and i18n — about 70% of Avo. Each advanced feature is its own paid **add-on gem** from the private server, so a license only pulls in what it includes.
 
 Community only — nothing private, no token needed:
 
@@ -55,16 +52,22 @@ Community only — nothing private, no token needed:
 gem "avo", ">= 4.0.0"
 ```
 
-A paid tier — declare the bundle inside a `source` block pointing at the private server. The bundle gem pulls `avo` in transitively, and requiring it activates every add-on it includes:
+Paid add-ons — declare the gems included in the license inside a `source` block pointing at the private server:
 
 ```ruby
 # Gemfile
+gem "avo", ">= 4.0.0"
+
 source "https://packager.dev/avo-hq/" do
-  gem "avo-advanced", ">= 4.0.0"   # or avo-pro / avo-everything
+  # the add-ons on the license, e.g.
+  gem "avo-dashboards", ">= 4.0.0"
+  gem "avo-menu", ">= 4.0.0"
+  gem "avo-dynamic_filters", ">= 4.0.0"
+  gem "avo-authorization", ">= 4.0.0"
 end
 ```
 
-You can list individual add-on gems (`avo-dashboards`, `avo-dynamic_filters`, `avo-menu_editor`, `avo-authorization`, …) inside the same block instead of a bundle if you only want specific features. Either way, the paid gems come from `packager.dev` and need the token from step 3 to `bundle install`.
+Other add-on gems (`avo-advanced_search`, `avo-record_reordering`, `avo-kanban`, `avo-collaboration`, `avo-forms`, `avo-nested`, …) go in the same block. All paid gems come from `packager.dev` and need the token from step 3 to `bundle install`.
 
 To ship the app to environments **without** the paid gems, move them to an optional group and bundle without it:
 
@@ -74,7 +77,7 @@ gem "avo"
 
 group :avo, optional: true do
   source "https://packager.dev/avo-hq/" do
-    gem "avo-advanced", "~> 4.0"
+    gem "avo-dashboards", "~> 4.0"
   end
 end
 ```
@@ -83,7 +86,7 @@ end
 RAILS_GROUPS=avo BUNDLE_WITH=avo bundle install
 ```
 
-### 3. Authenticate the private gem server (paid tiers only)
+### 3. Authenticate the private gem server (paid add-ons only)
 
 The token is the **Gem Server Token** from https://avohq.io/dashboard. It authenticates bundler to `packager.dev`. Skip this step entirely for Community.
 
@@ -203,7 +206,7 @@ To restrict who can reach the admin, wrap `mount_avo` in `authenticate :user do�
 
 ### 6. Add the license key (production)
 
-Community needs no key. For a paid tier, drop the key into the initializer (an env var keeps it out of source control):
+Community needs no key. For paid add-ons, drop the key into the initializer (an env var keeps it out of source control):
 
 ```ruby
 # config/initializers/avo.rb
@@ -251,7 +254,7 @@ end
 | `at:` | Mount path (forwards to Rails `mount`) | `mount_avo at: "admin"` |
 | `config.root_path` | Avo's root path — **last segment only** when nested | `config.root_path = "/admin"` |
 | `config.prefix_path` | Prefix when served under a `config.ru` `map` block | `config.prefix_path = "/internal"` |
-| `source "https://packager.dev/avo-hq/"` | Gemfile block that scopes paid gems to the private server | wrap `gem "avo-advanced"` |
+| `source "https://packager.dev/avo-hq/"` | Gemfile block that scopes paid gems to the private server | wrap `gem "avo-dashboards"` |
 | `BUNDLE_PACKAGER__DEV` | Gem-server token env var bundler uses for `packager.dev` | `export BUNDLE_PACKAGER__DEV=xxx` |
 | `bundle config set --global …` | Store the token locally without touching the Gemfile | `… https://packager.dev/avo-hq/ xxx` |
 | `config.license_key` | Production license key | `config.license_key = ENV["AVO_LICENSE_KEY"]` |
@@ -268,7 +271,7 @@ end
 - **`api_only` must be `false`.** An API-only app has no session/flash/views; Avo can't render. Flip it (or follow the api-only guide) before installing.
 - **GitHub installs don't ship assets.** Install from GitHub and you must `rake avo:build-assets` yourself and hook it into `assets:precompile`, or the admin renders unstyled/broken in production.
 - **One license per production URL.** A key authorizes a single app on a single production URL; staging/dev/test don't consume licenses. A second production URL needs its own license.
-- **Bundle gems pull `avo` transitively.** `avo-advanced` / `avo-everything` depend on `avo`, so you don't list `avo` twice — but the bundle gem itself must sit inside the `packager.dev` `source` block, since that's where the private gem resolves from.
+- **Add-on gems must sit inside the `packager.dev` `source` block** — that's where the private gems resolve from; `avo` itself stays outside it (rubygems.org).
 - **Verify before writing.** Option and path names drift between versions — check the docs URLs above or the app's installed Avo source rather than trusting memory.
 
 ## Report
@@ -276,7 +279,7 @@ end
 When done, tell the user:
 
 - Which files you touched (full paths): `Gemfile`, `config/routes.rb`, `config/initializers/avo.rb`, and any Rakefile/CI/Dockerfile edits — plus the generator command(s) run.
-- The **tier** installed (`avo` Community vs a paid bundle) and, for paid, **where** the gem-server token lives (bundler config, host env var, CI secret) — never echo the token value itself.
+- The **gems** installed (`avo` alone vs which paid add-on gems) and, for paid, **where** the gem-server token lives (bundler config, host env var, CI secret) — never echo the token value itself.
 - The **mount** shape and resulting URL (path / scope / subdomain / nested), and any `root_path` / `prefix_path` you set to match it.
 - Whether the **license key** is wired (and via which env var), and the **status-page URL** to confirm it in production.
 - Any custom engine routes you appended.
