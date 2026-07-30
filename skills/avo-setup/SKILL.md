@@ -219,8 +219,6 @@ A license authorizes **one app, one production URL** (`Rails.env.production?`). 
 
 Verify at the **status page**: `https://yourapp.com/<mount-path>/avo_private/status` (e.g. `.../avo/avo_private/status` or `.../admin/avo_private/status`). It shows whether the license authenticated and what the checking server returned; the key is masked unless you set `config.exclude_from_status = []`. The viewing user must be an Avo admin. Deep failure diagnosis (unlicensed after deploy, timeouts, test-suite blocking the check host) is the **avo-troubleshoot** skill.
 
-A **trial** key is a fully valid license — every add-on it covers behaves exactly as it does on a paid one, so nothing extra needs wiring. The **Avo Status** dot in the sidebar footer is green when all is well, amber when a running trial needs attention (no payment method on file, or its subscription was cancelled), orange when the license is invalid. Amber isn't a setup mistake — it's billing, and the status page names which case it is (**avo-troubleshoot**).
-
 ### 7. (Optional) Append your own routes inside the engine
 
 Add custom controllers/actions to Avo's own router — open the engine's routes after `mount_avo`:
