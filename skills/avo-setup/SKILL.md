@@ -217,6 +217,8 @@ end
 
 A license authorizes **one app, one production URL** (`Rails.env.production?`). Non-production environments — development, staging, test, QA — need no extra license. To hide the "license request timed out" badge, set `config.display_license_request_timeout_error = false`.
 
+A **trial** key is wired exactly the same way and is a fully valid license — every add-on it covers behaves as it does on a paid one, and nothing is gated while it runs. If the sidebar's **Avo Status** dot turns amber, that's a trial needing attention (no payment method on file, or the subscription behind it was cancelled), not a broken key — diagnosis is the **avo-troubleshoot** skill.
+
 Verify at the **status page**: `https://yourapp.com/<mount-path>/avo_private/status` (e.g. `.../avo/avo_private/status` or `.../admin/avo_private/status`). It shows whether the license authenticated and what the checking server returned; the key is masked unless you set `config.exclude_from_status = []`. The viewing user must be an Avo admin. Deep failure diagnosis (unlicensed after deploy, timeouts, test-suite blocking the check host) is the **avo-troubleshoot** skill.
 
 ### 7. (Optional) Append your own routes inside the engine
