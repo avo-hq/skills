@@ -363,7 +363,7 @@ end
 
 ## Keyboard shortcuts (Community)
 
-All shortcuts are on by default; each bound control shows a small `<kbd>` badge, and `?` opens the reference modal for the current page. Shortcuts never fire while typing in an input/textarea/select/contenteditable.
+All shortcuts are on by default; each bound control shows a small `<kbd>` badge, and `?` opens the reference modal for the current page. Shortcuts never fire while typing in an input/textarea/select/contenteditable — with exactly one exception, the assistant's `Cmd/Ctrl+J` (below).
 
 ```ruby
 # config/initializers/avo.rb
@@ -383,6 +383,8 @@ Add your own on any control with a `data-hotkey` attribute (re-bound on every Tu
 ```
 
 Jump-to-menu-item shortcuts go through the menu `hotkey:` option, or `self.hotkey` on the resource class (see §Menus).
+
+`Cmd/Ctrl+J` opens the assistant, and needs the **Intelligence** add-on (`avo-intelligence`, Beta) — without it the key isn't bound and doesn't appear in the `?` modal. It's the one shortcut that still fires mid-typing (pulling the assistant up while editing a field is the point), and it still obeys `enabled`, so `config.hotkeys = {enabled: false}` turns it off with the rest.
 
 ---
 
