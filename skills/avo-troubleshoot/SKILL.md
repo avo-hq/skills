@@ -4,7 +4,8 @@ description: >-
   Use when an Avo (Rails admin) app is broken or behaving unexpectedly: a
   field/resource/filter/action that isn't showing; the admin returning 500 or 404; `bundle install`
   failing to fetch `avo`/`avo-*` gems or 401 from packager.dev; the license not validating or the
-  status page erroring; authorization suddenly denying everything; tests failing after upgrading
+  status page erroring; the **Avo Status** dot in the sidebar showing amber/orange or a trial about
+  to lapse; authorization suddenly denying everything; tests failing after upgrading
   Avo; `WebMock::NetConnectNotAllowedError` for clerk-1/clerk-2.avohq.io; exploded/missing icons
   after an upgrade. Also "why is my Avo field not showing", "my admin broke after bundle update".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
@@ -21,6 +22,7 @@ Most "Avo is broken" reports are **not Avo bugs**. They're an app-level config i
 **Docs** (fetch on demand — confirm exact option names against the page or the installed gem, never memory):
 - Docs map / index: https://docs.avohq.io/4.0/docs-map.md
 - License troubleshooting + status page: https://docs.avohq.io/4.0/license-troubleshooting.md
+- Licensing (trials, the Avo Status indicator): https://docs.avohq.io/4.0/licensing.md
 - Testing (license host allow-list): https://docs.avohq.io/4.0/testing.md
 - Custom errors / why a save fails: https://docs.avohq.io/4.0/custom-errors.md
 - FAQ (URL helpers, hide buttons, filter predicate error): https://docs.avohq.io/4.0/faq.md
@@ -82,6 +84,7 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 | `No valid predicate for combinator` when filtering | `config.ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
 | `undefined method 'xxx_path'` inside an Avo block | Avo is a Rails engine — needs `main_app.` prefix | [↓](#url-helpers-blow-up-inside-avo-blocks) |
 | License won't validate / status page errors | Key not set on the server; check the status page | [↓](#license-wont-validate) |
+| Amber **Avo Status** dot in the sidebar footer | Not a failure — a trial with no payment method, or a cancelled subscription | [↓](#the-avo-status-indicator-is-amber) |
 | Tests fail after adding/upgrading Avo (`WebMock::NetConnectNotAllowedError`) | v4's outbound license check to `clerk-*.avohq.io` is blocked | [↓](#tests-fail-after-adding-or-upgrading-avo) |
 | `bundle install` can't fetch `avo-*` / 401 / 403 | packager.dev token not seen by Bundler, or a blocked host in sandboxes | [↓](#bundle-install-cant-fetch-avo--gems) |
 | Exploded / missing icons, or other odd behavior after a version bump | Silent v4 behavior changes and renames | [↓](#v3--v4-upgrade) |
@@ -187,6 +190,19 @@ Prefer Rails route helpers (with `main_app.` / `avo.`) over hardcoded paths ever
 3. **Key hidden on the status page.** The key is redacted by default; set `exclude_from_status = []` in the initializer if you need to see it while debugging.
 
 → `license-troubleshooting.html`
+
+### The Avo Status indicator is amber
+
+Amber is **not** a license failure — it's a running trial that needs attention, and access continues until the date the status page reports. Two causes, with different remedies:
+
+1. **No payment method on file.** Access stops on the trial's end date. Add one on the [Avo HQ Licenses](https://avohq.io/licenses) page.
+2. **The subscription behind the trial was cancelled.** Access stops on the cancellation date, which the status page reports as the trial's end date. Adding a payment method does *not* change that — resume or resubscribe on the same page.
+
+The status page names which of the two applies. After fixing it, press **Refresh license** there: Avo caches the license response between checks, so the app can keep showing stale billing state until it refreshes.
+
+Trial state needs `avo-licensing` `4.0.10`+; the amber color needs Avo `4.0.20`+ (older versions render the dot uncolored rather than breaking).
+
+→ `license-troubleshooting.html`, `licensing.html`
 
 ### Tests fail after adding or upgrading Avo
 
