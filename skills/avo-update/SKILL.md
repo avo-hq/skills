@@ -153,6 +153,7 @@ Check the project's own instructions for how — in this order: `AGENTS.md`, `CL
 
 ## Gotchas
 
+- **Avo 4 requires Ruby >= 3.2.** Check the app's Ruby before bundling — on an older Ruby the resolution fails (or the app won't boot) and the real fix is a `.ruby-version` bump, not the Gemfile. This bites hardest on a 3 → 4 jump, where it's the first step, before any gem moves.
 - **`avo:update` is bounded by the Gemfile.** It runs `bundle update`, so a pin like `gem "avo", "~> 4.0.4"` or `"= 4.0.4"` caps the jump — the task reports success and nothing moves. Check the constraint in step 2, and loosen it deliberately (with the user) rather than silently.
 - **The rake task doesn't fail on a failed bundle.** It shells out with `system` and ignores the exit status, so a `403 Forbidden` on `packager.dev` or a resolution conflict prints an error while the task still exits 0. **Read the output and confirm with the lock diff** — never trust the exit code alone.
 - **It only updates plugins that are actually loaded.** The gem list comes from the registered plugin manager, so an Avo gem in an optional/skipped bundler group won't be updated. Cross-check the lock diff against the full gem list from step 2.

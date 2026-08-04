@@ -420,6 +420,23 @@ end
 - `register_menu_item(name, &block)` — a custom menu DSL method for `config.main_menu`. Delegates to `avo-menu`; **no-op when avo-menu isn't installed**, so register unconditionally.
 - `mount_engine(klass, at:)` — mount the engine's routes inside Avo.
 - `installed?(name)` — adapt to what else is present.
+- `register_configuration(name, klass)` — adds a `config.<name>` namespace to `Avo::Configuration`, backed by an instance of your plain configuration class, so apps set your options from the same `config/initializers/avo.rb` they already use. Read them back off `Avo.configuration.<name>`. **This one must NOT go in `avo_boot`** — see below.
+
+Namespaces are exclusive: `register_configuration` raises `ArgumentError` if the name collides with an existing `Avo::Configuration` method or one another plugin took. Re-registering the same name with the same class is fine. Instances are memoized per configuration object, so replacing `Avo.configuration` resets your plugin's config too — handy for a clean slate in tests.
+
+```ruby
+# lib/avo/feed_view/engine.rb — NOT inside on_load(:avo_boot)
+initializer "avo-feed-view.register_configuration", before: :load_config_initializers do
+  Avo.plugin_manager.register_configuration :feed_view, Avo::FeedView::Configuration
+end
+```
+
+```ruby
+# the app's config/initializers/avo.rb
+Avo.configure do |config|
+  config.feed_view.items_per_page = 50
+end
+```
 
 Assets from library code go through `Avo.asset_manager` (not the app pipeline); Avo injects them but does **not** compile them — ship compiled builds, e.g. served from `app/assets/builds` via a `Rack::Static` middleware.
 
@@ -435,7 +452,7 @@ Assets from library code go through `Avo.asset_manager` (not the app pipeline); 
 - **`avo-overrides.css` is served as-is — NOT compiled by Tailwind.** `@apply` and utility classes won't be generated there; it's for raw CSS and CSS-variable overrides. Put Tailwind-using CSS under `app/assets/stylesheets/avo/`.
 - **Tailwind integration silently stays off** unless `tailwindcss-ruby` is present, and — if you pull Tailwind via `tailwindcss-rails` — that gem is **>= 4.0** (on 3.x the integration is disabled even though `tailwindcss-ruby` is there). Symptom: your utility classes don't exist in the admin.
 - **New JS/CSS not loading?** You skipped the asset-pipeline entrypoint. Run `avo:js:install` (or wire `avo.custom.js` manually) — `self.stimulus_controllers` alone loads nothing.
-- **Plugin registration must be inside `ActiveSupport.on_load(:avo_boot)`**, `register_view_type`'s `component:` should be a **string**, and `register_menu_item` is a no-op without `avo-menu`.
+- **Plugin registration must be inside `ActiveSupport.on_load(:avo_boot)` — except `register_configuration`.** That one has to run *before* the app's initializers (an engine initializer `before: :load_config_initializers`), because the app's `config/initializers/avo.rb` reads the accessor while initializers run, which is before Avo boots. Register it from `avo_boot` and the app's own initializer blows up with a `NoMethodError`. Also: `register_view_type`'s `component:` should be a **string**, and `register_menu_item` is a no-op without `avo-menu`.
 
 ## Report
 
