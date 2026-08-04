@@ -363,7 +363,7 @@ end
 
 ## Keyboard shortcuts (Community)
 
-All shortcuts are on by default; each bound control shows a small `<kbd>` badge, and `?` opens the reference modal for the current page. Shortcuts never fire while typing in an input/textarea/select/contenteditable.
+All shortcuts are on by default; each bound control shows a small `<kbd>` badge, and `?` opens the reference modal for the current page. Shortcuts never fire while typing in an input/textarea/select/contenteditable — with one deliberate exception, `Cmd/Ctrl+J` (below).
 
 ```ruby
 # config/initializers/avo.rb
@@ -374,6 +374,8 @@ config.hotkeys = {
 ```
 
 Built-in highlights: `Cmd/Ctrl+K` global search · `Shift+\` toggle sidebar · `B` go back · `/` focus Index search · `C` new record · `A` actions menu · `V T` / `V G` / `V M` switch table/grid/map view. (Full table on the keyboard-shortcuts doc page.)
+
+`Cmd/Ctrl+J` opens the assistant, and needs the **Intelligence** add-on — without it the shortcut isn't bound and doesn't appear in the `?` modal. It's the one shortcut that still fires while you're typing in a field (pulling the assistant up mid-edit is the point), but it follows the master switch like everything else, so `config.hotkeys = {enabled: false}` turns it off too.
 
 Add your own on any control with a `data-hotkey` attribute (re-bound on every Turbo navigation):
 

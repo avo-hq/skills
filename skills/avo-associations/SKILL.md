@@ -4,12 +4,14 @@ description: >-
   Wire Active Record relationships into Avo resources as association fields
   (`field :x, as: :belongs_to | :has_one | :has_many | :has_and_belongs_to_many`)
   inside `def fields` in `app/avo/resources/<model>.rb`, including polymorphic
-  and `has_many :through` relations, type-to-search pickers, extra join-table
-  fields at attach time, and nested create-in-form. Use when the user wants to
+  and `:through` relations (`has_many :through` and `has_one :through`),
+  type-to-search pickers, extra join-table fields at attach time, and nested
+  create-in-form. Use when the user wants to
   link one record to another or surface related records — whether they say it in
   Avo terms ("add a belongs_to field", "show a has_many panel", "make the
   association searchable", "polymorphic belongs_to", "has_many through with
-  attach_fields", "use_resource / attach_scope on an association") or in plain
+  attach_fields", "has_one through", "use_resource / attach_scope on an
+  association") or in plain
   Rails/product terms with no Avo vocabulary: "a post belongs to a user", "show
   all of a user's orders on their page", "add a profile to the user", "connect
   users and teams with a join table", "the user dropdown is too long — make it
@@ -32,7 +34,7 @@ These fields live in `app/avo/resources/<model>.rb`, the same place as every oth
 - Docs map: https://docs.avohq.io/4.0/docs-map.md
 - Overview & STI: https://docs.avohq.io/4.0/associations.md
 - Belongs to: https://docs.avohq.io/4.0/associations/belongs_to.md
-- Has one: https://docs.avohq.io/4.0/associations/has_one.md
+- Has one (+ `:through`, `attach_fields`): https://docs.avohq.io/4.0/associations/has_one.md
 - Has many (+ `:through`, `attach_fields`): https://docs.avohq.io/4.0/associations/has_many.md
 - Has and belongs to many: https://docs.avohq.io/4.0/associations/has_and_belongs_to_many.md
 - Searchable associations (guide): https://docs.avohq.io/4.0/associations/searchable.md
@@ -43,7 +45,7 @@ These fields live in `app/avo/resources/<model>.rb`, the same place as every oth
 
 Use this skill when the request is about **one record relating to another**, in any phrasing:
 
-- Direct Avo asks: "add a `belongs_to`", "show a `has_many` panel", "make it searchable", "polymorphic `belongs_to`", "`has_many :through` with `attach_fields`".
+- Direct Avo asks: "add a `belongs_to`", "show a `has_many` panel", "make it searchable", "polymorphic `belongs_to`", "`has_many :through` / `has_one :through` with `attach_fields`".
 - Rails-shaped asks without Avo words: "a post belongs to a user", "a user has one profile", "show all of a user's orders on their page", "connect users and teams with a join table".
 - Product-shaped asks: "the author dropdown is too long — let me type to search", "a comment can belong to a post *or* a project", "add a rating when I attach a member to a team", "create the related record right from the form".
 
@@ -83,6 +85,7 @@ If the request is about a scalar attribute (a string, a number, a file, an enum 
 | `belongs_to :user` | `field :user, as: :belongs_to` |
 | `belongs_to :commentable, polymorphic: true` | `field :commentable, as: :belongs_to, polymorphic_as: :commentable, types: [::Post, ::Project]` |
 | `has_one :admin` | `field :admin, as: :has_one` |
+| `has_one :admin, through: :admin_membership` | `field :admin, as: :has_one` — no `through:` on the field; Avo reads it off the association |
 | `has_many :comments` | `field :comments, as: :has_many` |
 | `has_many :members, through: :memberships` | `field :members, as: :has_many, through: :memberships` |
 | `has_and_belongs_to_many :teams` | `field :teams, as: :has_and_belongs_to_many` |
@@ -123,7 +126,7 @@ Most options are shared across the association fields; a handful are type-specif
 | `allow_via_detaching` | Keeps the field editable when you reached the record *through* that association (which otherwise disables it). |
 | `link_to_record` | `true` makes the Index cell link to the current row's record instead of the associated one. |
 
-### `has_many :through` and `attach_fields`
+### `:through` associations and `attach_fields`
 
 For a join model with its own columns, expose those columns **at attach time** with `attach_fields` (a lambda that declares fields, evaluated against the join model):
 
@@ -137,7 +140,22 @@ field :members,
   }
 ```
 
-The extra fields render inside the attach modal and their values persist on the join row. `attach_fields` **only persists on `has_many :through`** — it exists but is a no-op on a plain `has_many` / HABTM. If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
+The extra fields render inside the attach modal and their values persist on the join row. `attach_fields` **only persists on a `:through` association** — there has to be a join record to write to, so it exists but is a no-op on a plain `has_many` / `has_one` / HABTM. On `has_one :through` it needs Avo **>= 4.0.25**. If the through model is polymorphic, add the type as a hidden field: `field :membership_type, as: :hidden, default: "TheType"`.
+
+**`has_one :through`** works the same way, and there is **no `through:` option on the field** — Avo reads it off the Rails association:
+
+```ruby
+# app/models/team.rb
+class Team < ApplicationRecord
+  has_one :admin_membership, -> { where level: :admin }, class_name: "TeamMembership"
+  has_one :admin, through: :admin_membership, source: :user
+end
+
+# app/avo/resources/team.rb
+field :admin, as: :has_one, attach_fields: -> { field :notes, as: :text }
+```
+
+Attach and detach go through the association itself, on both `has_many :through` and `has_one :through`, so a **scope on the through association is respected**: attaching stamps the scope's attributes on the new join record (`level: "admin"` above, without you saying so), and detaching destroys only the join record that association points at — a `level: "member"` row for the same pair is left alone. Because a singular association owns exactly one join record, attaching over an existing one **replaces** the join record rather than adding a second, and detaching is checked against the record named in the URL (a stale page detaches nothing rather than removing whatever is attached now).
 
 ### Searchable associations
 

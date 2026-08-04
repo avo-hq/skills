@@ -33,7 +33,7 @@ Authoritative docs — fetch on demand rather than guessing, and verify every op
 
 Avo needs, in the target app:
 
-- Rails **>= 6.1**, Ruby **>= 3.1**.
+- Rails **>= 6.1**, Ruby **>= 3.2**.
 - `config.api_only` **= false** (an API-only app has no views/session/flash for Avo to render — see the docs map's api-only guide).
 - `propshaft` **or** `sprockets` in the Gemfile.
 - A `secret_key_base` (from `ENV["SECRET_KEY_BASE"]`, credentials, or secrets).
@@ -217,7 +217,9 @@ end
 
 A license authorizes **one app, one production URL** (`Rails.env.production?`). Non-production environments — development, staging, test, QA — need no extra license. To hide the "license request timed out" badge, set `config.display_license_request_timeout_error = false`.
 
-Verify at the **status page**: `https://yourapp.com/<mount-path>/avo_private/status` (e.g. `.../avo/avo_private/status` or `.../admin/avo_private/status`). It shows whether the license authenticated and what the checking server returned; the key is masked unless you set `config.exclude_from_status = []`. The viewing user must be an Avo admin. Deep failure diagnosis (unlicensed after deploy, timeouts, test-suite blocking the check host) is the **avo-troubleshoot** skill.
+A **trial key is a fully valid license** — every add-on it covers behaves exactly as it does on a paid one, with nothing gated or degraded while the trial runs. The status page is where the trial reports itself: when access stops, and whether a payment method is on file.
+
+Verify at the **status page**: `https://yourapp.com/<mount-path>/avo_private/status` (e.g. `.../avo/avo_private/status` or `.../admin/avo_private/status`). It shows whether the license authenticated and what the checking server returned; the key is masked unless you set `config.exclude_from_status = []`. The viewing user must be an Avo admin. Deep failure diagnosis (unlicensed after deploy, timeouts, an amber trial indicator, test-suite blocking the check host) is the **avo-troubleshoot** skill.
 
 ### 7. (Optional) Append your own routes inside the engine
 
