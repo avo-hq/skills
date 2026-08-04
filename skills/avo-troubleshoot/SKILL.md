@@ -4,7 +4,8 @@ description: >-
   Use when an Avo (Rails admin) app is broken or behaving unexpectedly: a
   field/resource/filter/action that isn't showing; the admin returning 500 or 404; `bundle install`
   failing to fetch `avo`/`avo-*` gems or 401 from packager.dev; the license not validating or the
-  status page erroring; authorization suddenly denying everything; tests failing after upgrading
+  status page erroring; the Avo Status dot in the sidebar going amber or orange, or a trial that's
+  about to lapse; authorization suddenly denying everything; tests failing after upgrading
   Avo; `WebMock::NetConnectNotAllowedError` for clerk-1/clerk-2.avohq.io; exploded/missing icons
   after an upgrade. Also "why is my Avo field not showing", "my admin broke after bundle update".
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch
@@ -21,6 +22,7 @@ Most "Avo is broken" reports are **not Avo bugs**. They're an app-level config i
 **Docs** (fetch on demand — confirm exact option names against the page or the installed gem, never memory):
 - Docs map / index: https://docs.avohq.io/4.0/docs-map.md
 - License troubleshooting + status page: https://docs.avohq.io/4.0/license-troubleshooting.md
+- Licensing (trials, the sidebar status indicator, phone-home): https://docs.avohq.io/4.0/licensing.md
 - Testing (license host allow-list): https://docs.avohq.io/4.0/testing.md
 - Custom errors / why a save fails: https://docs.avohq.io/4.0/custom-errors.md
 - FAQ (URL helpers, hide buttons, filter predicate error): https://docs.avohq.io/4.0/faq.md
@@ -82,6 +84,7 @@ grep -rn "explicit_authorization" "$(bundle show avo)/lib"
 | `No valid predicate for combinator` when filtering | `config.ignore_unknown_conditions` is `false` | [↓](#no-valid-predicate-for-combinator-when-filtering) |
 | `undefined method 'xxx_path'` inside an Avo block | Avo is a Rails engine — needs `main_app.` prefix | [↓](#url-helpers-blow-up-inside-avo-blocks) |
 | License won't validate / status page errors | Key not set on the server; check the status page | [↓](#license-wont-validate) |
+| The sidebar **Avo Status** dot is amber | Not a license failure — a trial with no payment method, or a cancelled subscription behind it | [↓](#license-wont-validate) |
 | Tests fail after adding/upgrading Avo (`WebMock::NetConnectNotAllowedError`) | v4's outbound license check to `clerk-*.avohq.io` is blocked | [↓](#tests-fail-after-adding-or-upgrading-avo) |
 | `bundle install` can't fetch `avo-*` / 401 / 403 | packager.dev token not seen by Bundler, or a blocked host in sandboxes | [↓](#bundle-install-cant-fetch-avo--gems) |
 | Exploded / missing icons, or other odd behavior after a version bump | Silent v4 behavior changes and renames | [↓](#v3--v4-upgrade) |
@@ -185,8 +188,9 @@ Prefer Rails route helpers (with `main_app.` / `avo.`) over hardcoded paths ever
 1. **Key not set on the server.** The most frequent cause. Confirm `config.license_key = ENV["AVO_LICENSE_KEY"]` and that the env var is actually present in **production** (not just locally).
 2. **Check the status page.** Every Avo app exposes `https://yourapp.com/<mount>/avo_private/status` — e.g. `/admin/avo_private/status` if you mounted Avo at `admin`. It shows whether the license authenticated and the raw response from the check server. The viewing user must be an Avo admin.
 3. **Key hidden on the status page.** The key is redacted by default; set `exclude_from_status = []` in the initializer if you need to see it while debugging.
+4. **Read the sidebar indicator's colour before assuming a failure.** The **Avo Status** indicator in the sidebar footer is **green** when everything is in order, **amber** while a *trial* needs attention, and **orange** when the license is genuinely invalid. Amber is not a failure — a trial is a fully valid license and nothing is gated while it runs. It means one of two things, and the status page says which: **no payment method on file** (access stops on the trial's end date — add one on [avohq.io/licenses](https://avohq.io/licenses)), or **the subscription behind the trial was cancelled** (access stops on the cancellation date; adding a payment method does *not* change that — the subscription has to be resumed or restarted). After fixing either, press **Refresh license** on the status page — Avo caches the license response between checks, so the app can report older billing state than avohq.io until it refreshes. Trial state needs `avo-licensing` `4.0.10`+; the amber colour needs Avo `4.0.20`+ (older Avo renders the dot uncoloured rather than breaking).
 
-→ `license-troubleshooting.html`
+→ `license-troubleshooting.html`, `licensing.html`
 
 ### Tests fail after adding or upgrading Avo
 
